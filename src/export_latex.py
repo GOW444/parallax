@@ -338,15 +338,22 @@ def convert_blocks(lines: list[str]) -> list[str]:
     while i < len(lines):
         line = lines[i]
         stripped = line.strip()
+        if stripped == "<!-- small -->":  # a block set in smaller type (the disclosure forms)
+            out.append(r"\begingroup\footnotesize")
+            i += 1
+            continue
+        if stripped == "<!-- /small -->":
+            out.append(r"\endgroup")
+            i += 1
+            continue
         if not stripped or stripped.startswith("<!--"):
             i += 1
             continue
-        sub = re.match(r"### (\d+\.\d+) (.*)", line)
+        sub = re.match(r"### (?:(\d+\.\d+) )?(.*)", line)
         if sub:
-            out += [
-                r"\subsection{" + plain(sub.group(2)) + "}",
-                r"\label{sec:" + sub.group(1) + "}",
-            ]
+            out.append(r"\subsection{" + plain(sub.group(2)) + "}")
+            if sub.group(1):  # numbered subsections can be cited; appendix ones cannot
+                out.append(r"\label{sec:" + sub.group(1) + "}")
             i += 1
             continue
         figure = re.fullmatch(r"!\[Figure (\d+)\]\(([^)]+)\)", stripped)
@@ -400,7 +407,11 @@ def abstract_text(lines: list[str]) -> str:
 def authors_block() -> str:
     blocks = [
         r"\IEEEauthorblockN{" + plain(name) + "}\n"
-        r"\IEEEauthorblockA{Roll no.~" + plain(roll) + r"\\ IIIT Bangalore}"
+        r"\IEEEauthorblockA{Roll no.~"
+        + plain(roll)
+        + r"\\ Team "
+        + plain(config.TEAM_NAME)
+        + ", IIIT Bangalore}"
         for name, roll, _ in config.TEAM
     ]
     return "\n\\and\n".join(blocks)
@@ -442,8 +453,8 @@ def build_tex(markdown: str) -> str:
                 for ln in content
                 if re.match(r"\[\d+\] ", ln)
             ]
-        elif heading == "AI usage and contributions":
-            ai_section = [r"\section*{AI Usage and Contributions}", *convert_blocks(content)]
+        elif heading == "Team and contributions":
+            ai_section = [r"\section*{Team and Contributions}", *convert_blocks(content)]
         elif heading.startswith("Appendix"):
             letter, appendix_title = re.match(r"Appendix ([AB])\. (.*)", heading).groups()
             text = [

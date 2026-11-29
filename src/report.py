@@ -28,7 +28,7 @@ IMAGE_PREFIX = "../images/"
 # Figures in the order they appear. Numbers come from this list.
 # Six figures stay in images/ but not in the report body, to keep the PDF under 60 pages: each
 # repeats a table or another figure (correlations, both importance bars, the iteration 1 k scan,
-# the loop table, the silhouette bars). Appendix A still lists them.
+# the loop table, the silhouette bars). They are still in images/; Appendix A says so.
 APPENDIX_ONLY_FIGURES = [
     "iter1_corr_pearson_vs_spearman.png",
     "iter1_kmeans_k_selection.png",
@@ -81,8 +81,6 @@ TABLE_ORDER = [
     "register",
     "unsupported",
     "compare",
-    "images",
-    "glossary",
 ]
 
 # Every reference the report can cite. Only the cited ones are printed, numbered by first use.
@@ -167,56 +165,6 @@ FAMILY_ORDER = [
     "Electricity mix (% of generation)",
     "Emissions and carbon intensity",
     "Fossil production per person (to 2016)",
-]
-
-GLOSSARY = [
-    (
-        "Absolute / relative decoupling",
-        "GDP per person rises while energy per person falls (absolute), or rises more slowly "
-        "(relative).",
-    ),
-    (
-        "Adjusted Rand index (ARI)",
-        "Agreement between two partitions of the same items, corrected for chance: 1 is "
-        "identical, 0 is chance level.",
-    ),
-    (
-        "CLR (centred log-ratio)",
-        "Transform of shares that sum to 100%: the log of each share minus the mean log of all "
-        "shares, so ratios between sources are compared instead of percentages.",
-    ),
-    (
-        "Heteroscedasticity",
-        "Spread of the residuals that changes with the fitted value, which breaks the usual "
-        "standard errors of a regression.",
-    ),
-    (
-        "Mean absolute error (MAE)",
-        "Average size of a prediction error, in the unit of the target.",
-    ),
-    (
-        "Naive forecast",
-        "Repeats the last observed value. The baseline that any forecasting method must beat.",
-    ),
-    (
-        "Permutation importance",
-        "Rise in held-out error when one feature's values are shuffled.",
-    ),
-    ("pp (percentage point)", "Difference between two percentages, e.g. 38% minus 35% is 3 pp."),
-    (
-        "SHAP value",
-        "One feature's contribution to one prediction, from an average over feature subsets.",
-    ),
-    (
-        "Sen's slope",
-        "Median of the slopes between all pairs of points in a series: a trend estimate that "
-        "outliers hardly move.",
-    ),
-    (
-        "Silhouette",
-        "How much closer an item lies to its own cluster than to the nearest other cluster, "
-        "from -1 to 1. Its mean over items scores a clustering.",
-    ),
 ]
 
 
@@ -426,6 +374,91 @@ def _families_table(dictionary: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["Family", "n", "Columns", "Unit"])
 
 
+def _checks(items: list[tuple[bool, str]]) -> str:
+    """Checkbox lines of the disclosure form: '- [x] text' ticked, '- [ ] text' not."""
+    return "\n".join(f"- [{'x' if ticked else ' '}] {text}" for ticked, text in items) + "\n"
+
+
+def _disclosure_form(name: str, roll: str, contribution: str) -> str:
+    """One member's 'Project & Report AI Disclosure Statement', in the course form's layout.
+
+    What is filled in is what the project record shows (the agent wrote the code and drafted the
+    text). What only the student can say, the certification in section 5 and the transcript link,
+    is left as TODO(team): it is not signed on anyone's behalf.
+    """
+    tool = config.AI_TOOL
+    return (
+        f"### AI disclosure statement: {name}\n\n"
+        "DAS732 - Term 1 - 2026-27, IIITB. **Project & Report AI Disclosure Statement** "
+        f"(Team {config.TEAM_NAME}, assignment A3).\n\n"
+        f"**Name of Student:** {name}\n\n"
+        f"**Roll Number:** {roll}\n\n"
+        f"**Role in the project:** {contribution}\n\n"
+        "**1. Data Processing and Python Code Generation**\n\n"
+        f"- **Tool(s) Used:** {tool}.\n"
+        "- **Specific Applications:**\n"
+        + _checks(
+            [
+                (False, "None"),
+                (True, "Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)"),
+                (
+                    True,
+                    "Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)",
+                ),
+                (True, "Statistical calculation code (SciPy / Statsmodels)"),
+                (True, "Debugging error logs or fixing code syntax"),
+            ]
+        )
+        + "- **Prompts Used & Modification Level:** Step-by-step requests to implement each phase "
+        "of the project plan (data cleaning, features, statistics, models, figures, audits, report "
+        "generator). The agent wrote the scripts; the team ran them and they are checked by "
+        "automated tests, a number audit and a figure audit. The code has not been reviewed "
+        "line by line by every team member.\n\n"
+        "**2. Interactive Web Dashboards (JavaScript)**\n\n"
+        "- **Tool(s) Used:** None.\n"
+        "- **Specific Applications:**\n"
+        + _checks([(True, "None")])
+        + "- **Description of AI Involvement:** No JavaScript was written. The choropleth maps are "
+        "built from Python with plotly.\n\n"
+        "**3. Visual Analytics Intelligence Tooling (Tableau)**\n\n"
+        "- **Tool(s) Used:** None in A3.\n"
+        "- **Specific Applications:**\n"
+        + _checks([(True, "None")])
+        + "- **Description of AI Involvement:** Tableau was used in A1 only; A1 has its own "
+        "disclosure statements.\n\n"
+        "**4. Report Writing, Data Analysis, and Documentation**\n\n"
+        f"- **Tool(s) Used:** {tool}.\n"
+        "- **Specific Applications:**\n"
+        + _checks(
+            [
+                (False, "None"),
+                (True, "Outlining the structure of the data analysis report"),
+                (
+                    True,
+                    "Drafting descriptions of visual patterns, trends, or dashboard anomalies",
+                ),
+                (
+                    True,
+                    "Translating statistical findings into non-technical stakeholder language",
+                ),
+                (True, "Proofreading, tone refinement, and formatting text"),
+                (True, "Generating inline JSDoc or Python docstrings / comments"),
+            ]
+        )
+        + "- **Description of AI Involvement:** The agent drafted the report, the slides and the "
+        "speaker notes from the files in `results/` (the report is generated by `src/report.py`, "
+        "so every number is read from those files, not typed). The text is AI-drafted, not only "
+        "polished, and contains verbatim AI text throughout. The team has not yet reviewed every "
+        "sentence.\n\n"
+        "**5. Integrity and Originality Validation**\n\n"
+        "- **Core Logic & Analysis Statement:** TODO(team): to be written and signed by the "
+        "student. The form's standard certification is not filled in on the student's behalf, "
+        "because the AI drafted code and text (sections 1 and 4).\n"
+        "- **Link to Chat Transcripts (If applicable):** TODO(team): insert the URL, or write "
+        "'none'.\n"
+    )
+
+
 def _hypothesis_text(inference_id: str) -> str:
     """The plan's hypothesis without its internal file reference."""
     text = config.PLAN_HYPOTHESES_ITER2[inference_id]
@@ -520,7 +553,8 @@ def build() -> str:
     add("# The Energy Transition, Unrolled: A Two-Iteration Visual Analytics Workflow\n")
     add(
         "**DAS732 Data Visualization · Programming Assignment 3 (A3)**\n\n"
-        "International Institute of Information Technology Bangalore · Term 1 2026-27\n"
+        f"**Team {config.TEAM_NAME}** · International Institute of Information "
+        "Technology Bangalore · Term 1 2026-27\n"
     )
     add(_table(pd.DataFrame(config.TEAM, columns=["Team member", "Roll no.", "Modules led"])))
     add(
@@ -1357,43 +1391,41 @@ def build() -> str:
     add("## 10. References\n")
     add(cite.listing() + "\n")
 
-    add("## AI usage and contributions\n")
+    add("## Team and contributions\n")
     add(
-        "Parts of the code, the tests and the first draft of this report were written with an "
-        "AI coding agent (Claude Code, Anthropic). The results quoted in the report are read "
-        "from files that the notebook writes to `results/`, and the code is covered by "
-        "automated tests, a number audit and a figure audit. The agent's output has not been "
-        "reviewed line by line by every team member.\n"
+        f"**Team {config.TEAM_NAME}.** The work was split in three parts, as in the project "
+        "plan; the brief requires every member to be able to explain every module in the viva."
+        "\n"
     )
     add(
-        "**TODO(team):** replace this note with what each member reviewed and verified before "
-        "submission, and add the signed per-member AI-usage declarations as in A1 (links) if "
-        "the course requires them.\n"
+        "\n".join(
+            f"- **{name} ({roll}).** {detail}"
+            for (name, roll, _), detail in zip(config.TEAM, config.CONTRIBUTIONS, strict=True)
+        )
+        + "\n"
+    )
+    add(
+        f"The code, the tests and the first draft of this report were written with {config.AI_TOOL}. "
+        "Each member's AI disclosure statement is in Appendix A.\n"
     )
 
     # ------------------------------------------------------------------ appendices
     add("<!-- pagebreak -->\n")
-    add("## Appendix A. Image index, glossary and reproducibility\n")
+    add("## Appendix A. AI disclosure statements and reproducibility\n")
     add(
-        "Every figure of this report is a file in the `images/` folder. "
-        f"{_tref('images')} maps each figure number to its file and to the inference it "
-        f"supports; {_tref('glossary')} defines the technical terms.\n"
+        "The course's AI disclosure statement, one per team member. What the project record "
+        "shows is filled in; each student's own certification (section 5) is theirs to write.\n"
     )
-    image_rows = []
-    for filename in fig.order + [f for f in APPENDIX_ONLY_FIGURES if f in set(reg["filename"])]:
-        n = fig.numbers.get(filename, "images/ only")
-        inference_id = reg.set_index("filename").loc[filename, "inference_id"]
-        image_rows.append((n, filename, inference_id if isinstance(inference_id, str) else "–"))
+    add("<!-- small -->\n")
+    for (name, roll, _), detail in zip(config.TEAM, config.CONTRIBUTIONS, strict=True):
+        add(_disclosure_form(name, roll, detail))
+    add("<!-- /small -->\n")
+    n_placed = len(fig.placed)
     add(
-        _tcap(
-            "images",
-            "Figure index. Rows marked 'images/ only' are figures in the images folder that the "
-            "report body does not repeat (their content is in a table or another figure).",
-        )
+        f"All {len(reg)} figures are files in the `images/` folder; this report prints "
+        f"{n_placed} of them, and the other {len(reg) - n_placed} repeat a table or another "
+        "figure.\n"
     )
-    add(_table(pd.DataFrame(image_rows, columns=["Figure", "File in images/", "Inference"])))
-    add(_tcap("glossary", "Glossary."))
-    add(_table(pd.DataFrame(GLOSSARY, columns=["Term", "Meaning"])))
     add(
         "**Reproducibility.** `pip install -r requirements.txt`, then run "
         "`notebooks/A3_workflow.ipynb` top to bottom; it regenerates `data/processed/`, "

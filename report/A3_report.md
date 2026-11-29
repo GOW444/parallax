@@ -2,13 +2,13 @@
 
 **DAS732 Data Visualization · Programming Assignment 3 (A3)**
 
-International Institute of Information Technology Bangalore · Term 1 2026-27
+**Team Spectrum** · International Institute of Information Technology Bangalore · Term 1 2026-27
 
 | Team member | Roll no. | Modules led |
 |---|---|---|
-| Ravi Abhinav | BT2024239 | TODO(team) modules led |
-| N Munjikesh | BT2024247 | TODO(team) modules led |
-| Rendla Venkata Pranav | BT2024221 | TODO(team) modules led |
+| Ravi Abhinav | BT2024239 | Data handling, feedback loop, 2019–21 forecast |
+| N Munjikesh | BT2024247 | Statistics, clustering, archetypes, maps |
+| Rendla Venkata Pranav | BT2024221 | Supervised models (Random Forests, SHAP), workflow diagram, report, slides, video edit |
 
 Dataset: *World Energy Consumption* (Our World in Data), the only data source. Tools: Python 3.13 and one reproducible notebook (`notebooks/A3_workflow.ipynb`). Date: 29 November 2026.
 
@@ -602,70 +602,183 @@ Iteration 1 showed that a raw 2018 snapshot misleads in four ways: skewed scales
 [22] R. J. Hyndman and G. Athanasopoulos (2021). *Forecasting: Principles and Practice*, 3rd edition. OTexts, Melbourne. https://otexts.com/fpp3/
 [23] L. Kaufman and P. J. Rousseeuw (1990). *Finding Groups in Data: An Introduction to Cluster Analysis*. Wiley, New York.
 
-## AI usage and contributions
+## Team and contributions
 
-Parts of the code, the tests and the first draft of this report were written with an AI coding agent (Claude Code, Anthropic). The results quoted in the report are read from files that the notebook writes to `results/`, and the code is covered by automated tests, a number audit and a figure audit. The agent's output has not been reviewed line by line by every team member.
+**Team Spectrum.** The work was split in three parts, as in the project plan; the brief requires every member to be able to explain every module in the viva.
 
-**TODO(team):** replace this note with what each member reviewed and verified before submission, and add the signed per-member AI-usage declarations as in A1 (links) if the course requires them.
+- **Ravi Abhinav (BT2024239).** Data handling, including the producer-coverage fix; the feedback loop (log transform, CLR, trajectories, income tiers); the 2019–2021 forecast.
+- **N Munjikesh (BT2024247).** Mann–Kendall trend tests; OLS and the log-log elasticity; decoupling and Kruskal–Wallis; both clustering rounds; archetype naming and maps.
+- **Rendla Venkata Pranav (BT2024221).** Both Random Forests and SHAP; the workflow diagram; report assembly; slides and the video edit.
+
+The code, the tests and the first draft of this report were written with Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5). Each member's AI disclosure statement is in Appendix A.
 
 <!-- pagebreak -->
 
-## Appendix A. Image index, glossary and reproducibility
+## Appendix A. AI disclosure statements and reproducibility
 
-Every figure of this report is a file in the `images/` folder. Table 14 maps each figure number to its file and to the inference it supports; Table 15 defines the technical terms.
+The course's AI disclosure statement, one per team member. What the project record shows is filled in; each student's own certification (section 5) is theirs to write.
 
-**Table 14.** Figure index. Rows marked 'images/ only' are figures in the images folder that the report body does not repeat (their content is in a table or another figure).
+<!-- small -->
 
-| Figure | File in images/ | Inference |
-|---|---|---|
-| 1 | iter1_missingness_heatmap.png | – |
-| 2 | workflow.png | – |
-| 3 | iter1_distributions.png | I1-1 |
-| 4 | iter1_gdp_vs_energy_linear.png | I1-1 |
-| 5 | iter1_ols_residuals.png | I1-1 |
-| 6 | iter1_global_mix_area.png | I1-3 |
-| 7 | iter1_lowcarbon_choropleth_2018.png | I1-3 |
-| 8 | iter1_change_2000_2018.png | I1-3 |
-| 9 | iter1_kmeans_pca.png | I1-2 |
-| 10 | iter1_kmeans_map.png | I1-2 |
-| 11 | iter1_rf_pred_vs_actual.png | I1-4 |
-| 12 | iter1_rf_residual_map.png | I1-4 |
-| 13 | loop_skew_before_after.png | I1-1 |
-| 14 | loop_clr_before_after.png | I1-2 |
-| 15 | iter2_decoupling_quadrant.png | I2-1 |
-| 16 | iter2_decoupling_by_tier.png | I2-1 |
-| 17 | iter2_slope_lowcarbon_by_income.png | I2-1 |
-| 18 | iter2_loglog_gdp_energy.png | I2-2 |
-| 19 | iter2_k_selection.png | I2-3 |
-| 20 | iter2_archetype_profiles.png | I2-3 |
-| 21 | iter2_archetype_map.png | I2-3 |
-| 22 | iter2_archetype_small_multiples.png | I2-3 |
-| 23 | iter2_producers_carbon.png | I2-4 |
-| 24 | iter2_rf_improvement.png | I2-5 |
-| 25 | iter2_shap_summary.png | I2-5 |
-| 26 | iter2_forecast_vs_actual.png | I2-6 |
-| images/ only | iter1_corr_pearson_vs_spearman.png | I1-1 |
-| images/ only | iter1_kmeans_k_selection.png | I1-2 |
-| images/ only | iter1_rf_importance.png | I1-4 |
-| images/ only | loop_before_after_table.png | I1-3 |
-| images/ only | iter2_vs_iter1_silhouette.png | I2-3 |
-| images/ only | iter2_rf_importance.png | I2-5 |
+### AI disclosure statement: Ravi Abhinav
 
-**Table 15.** Glossary.
+DAS732 - Term 1 - 2026-27, IIITB. **Project & Report AI Disclosure Statement** (Team Spectrum, assignment A3).
 
-| Term | Meaning |
-|---|---|
-| Absolute / relative decoupling | GDP per person rises while energy per person falls (absolute), or rises more slowly (relative). |
-| Adjusted Rand index (ARI) | Agreement between two partitions of the same items, corrected for chance: 1 is identical, 0 is chance level. |
-| CLR (centred log-ratio) | Transform of shares that sum to 100%: the log of each share minus the mean log of all shares, so ratios between sources are compared instead of percentages. |
-| Heteroscedasticity | Spread of the residuals that changes with the fitted value, which breaks the usual standard errors of a regression. |
-| Mean absolute error (MAE) | Average size of a prediction error, in the unit of the target. |
-| Naive forecast | Repeats the last observed value. The baseline that any forecasting method must beat. |
-| Permutation importance | Rise in held-out error when one feature's values are shuffled. |
-| pp (percentage point) | Difference between two percentages, e.g. 38% minus 35% is 3 pp. |
-| SHAP value | One feature's contribution to one prediction, from an average over feature subsets. |
-| Sen's slope | Median of the slopes between all pairs of points in a series: a trend estimate that outliers hardly move. |
-| Silhouette | How much closer an item lies to its own cluster than to the nearest other cluster, from -1 to 1. Its mean over items scores a clustering. |
+**Name of Student:** Ravi Abhinav
+
+**Roll Number:** BT2024239
+
+**Role in the project:** Data handling, including the producer-coverage fix; the feedback loop (log transform, CLR, trajectories, income tiers); the 2019–2021 forecast.
+
+**1. Data Processing and Python Code Generation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+- [x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+- [x] Statistical calculation code (SciPy / Statsmodels)
+- [x] Debugging error logs or fixing code syntax
+- **Prompts Used & Modification Level:** Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+
+**2. Interactive Web Dashboards (JavaScript)**
+
+- **Tool(s) Used:** None.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** No JavaScript was written. The choropleth maps are built from Python with plotly.
+
+**3. Visual Analytics Intelligence Tooling (Tableau)**
+
+- **Tool(s) Used:** None in A3.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** Tableau was used in A1 only; A1 has its own disclosure statements.
+
+**4. Report Writing, Data Analysis, and Documentation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Outlining the structure of the data analysis report
+- [x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+- [x] Translating statistical findings into non-technical stakeholder language
+- [x] Proofreading, tone refinement, and formatting text
+- [x] Generating inline JSDoc or Python docstrings / comments
+- **Description of AI Involvement:** The agent drafted the report, the slides and the speaker notes from the files in `results/` (the report is generated by `src/report.py`, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+
+**5. Integrity and Originality Validation**
+
+- **Core Logic & Analysis Statement:** TODO(team): to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+- **Link to Chat Transcripts (If applicable):** TODO(team): insert the URL, or write 'none'.
+
+### AI disclosure statement: N Munjikesh
+
+DAS732 - Term 1 - 2026-27, IIITB. **Project & Report AI Disclosure Statement** (Team Spectrum, assignment A3).
+
+**Name of Student:** N Munjikesh
+
+**Roll Number:** BT2024247
+
+**Role in the project:** Mann–Kendall trend tests; OLS and the log-log elasticity; decoupling and Kruskal–Wallis; both clustering rounds; archetype naming and maps.
+
+**1. Data Processing and Python Code Generation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+- [x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+- [x] Statistical calculation code (SciPy / Statsmodels)
+- [x] Debugging error logs or fixing code syntax
+- **Prompts Used & Modification Level:** Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+
+**2. Interactive Web Dashboards (JavaScript)**
+
+- **Tool(s) Used:** None.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** No JavaScript was written. The choropleth maps are built from Python with plotly.
+
+**3. Visual Analytics Intelligence Tooling (Tableau)**
+
+- **Tool(s) Used:** None in A3.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** Tableau was used in A1 only; A1 has its own disclosure statements.
+
+**4. Report Writing, Data Analysis, and Documentation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Outlining the structure of the data analysis report
+- [x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+- [x] Translating statistical findings into non-technical stakeholder language
+- [x] Proofreading, tone refinement, and formatting text
+- [x] Generating inline JSDoc or Python docstrings / comments
+- **Description of AI Involvement:** The agent drafted the report, the slides and the speaker notes from the files in `results/` (the report is generated by `src/report.py`, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+
+**5. Integrity and Originality Validation**
+
+- **Core Logic & Analysis Statement:** TODO(team): to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+- **Link to Chat Transcripts (If applicable):** TODO(team): insert the URL, or write 'none'.
+
+### AI disclosure statement: Rendla Venkata Pranav
+
+DAS732 - Term 1 - 2026-27, IIITB. **Project & Report AI Disclosure Statement** (Team Spectrum, assignment A3).
+
+**Name of Student:** Rendla Venkata Pranav
+
+**Roll Number:** BT2024221
+
+**Role in the project:** Both Random Forests and SHAP; the workflow diagram; report assembly; slides and the video edit.
+
+**1. Data Processing and Python Code Generation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+- [x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+- [x] Statistical calculation code (SciPy / Statsmodels)
+- [x] Debugging error logs or fixing code syntax
+- **Prompts Used & Modification Level:** Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+
+**2. Interactive Web Dashboards (JavaScript)**
+
+- **Tool(s) Used:** None.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** No JavaScript was written. The choropleth maps are built from Python with plotly.
+
+**3. Visual Analytics Intelligence Tooling (Tableau)**
+
+- **Tool(s) Used:** None in A3.
+- **Specific Applications:**
+- [x] None
+- **Description of AI Involvement:** Tableau was used in A1 only; A1 has its own disclosure statements.
+
+**4. Report Writing, Data Analysis, and Documentation**
+
+- **Tool(s) Used:** Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+- **Specific Applications:**
+- [ ] None
+- [x] Outlining the structure of the data analysis report
+- [x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+- [x] Translating statistical findings into non-technical stakeholder language
+- [x] Proofreading, tone refinement, and formatting text
+- [x] Generating inline JSDoc or Python docstrings / comments
+- **Description of AI Involvement:** The agent drafted the report, the slides and the speaker notes from the files in `results/` (the report is generated by `src/report.py`, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+
+**5. Integrity and Originality Validation**
+
+- **Core Logic & Analysis Statement:** TODO(team): to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+- **Link to Chat Transcripts (If applicable):** TODO(team): insert the URL, or write 'none'.
+
+<!-- /small -->
+
+All 32 figures are files in the `images/` folder; this report prints 26 of them, and the other 6 repeat a table or another figure.
 
 **Reproducibility.** `pip install -r requirements.txt`, then run `notebooks/A3_workflow.ipynb` top to bottom; it regenerates `data/processed/`, `images/` and `results/` from the raw CSV with random_state = 42. `python -m src.report` rebuilds this report. `pytest` covers every transform, guard and test.
 

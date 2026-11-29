@@ -53,8 +53,8 @@ of each country's mean GDP per person over 2000–02.
   compiled with Tectonic (XeTeX) into **`report/A3_report.pdf`** (23 pages plus the A1 report);
   pdfLaTeX / Overleaf was not tried.
 - **Still open, owned by the team** (ordered list in `HANDOFF.md`):
-  - record the video, and fill in names and contributions (marked `TODO(team)`, including the
-    report cover and its AI-usage note);
+  - record the video, and fill in names and contributions (marked `TODO(team)`), and each
+    student's own certification in their AI disclosure form (report, Appendix A);
   - check the references against their sources, fill the `TODO(team)` markers, and rebuild
     `report/A3_report.pdf` (commands in `HANDOFF.md`, section 1);
   - then `python -m src.package` and submit.

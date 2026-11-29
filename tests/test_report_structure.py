@@ -89,7 +89,7 @@ def test_tables_are_numbered_without_gaps():
 
 def test_every_reference_is_cited_and_every_citation_is_listed():
     body, tail = REPORT_TEXT.split("## 10. References")
-    listing = tail.split("## AI usage")[0]
+    listing = tail.split("## Team and contributions")[0]
     listed = {int(n) for n in re.findall(r"^\[(\d+)\]", listing, re.M)}
     cited = {
         int(x) for group in re.findall(r"\[(\d+(?:, \d+)*)\]", body) for x in group.split(", ")
@@ -134,7 +134,7 @@ def test_sections_come_in_the_planned_order():
         "8. Discussion",
         "9. Conclusion",
         "10. References",
-        "AI usage and contributions",
+        "Team and contributions",
         "Appendix A",
         "Appendix B",
     ]
@@ -217,3 +217,55 @@ def test_typography_maps_ascii_stand_ins():
     assert export_docx.typography("0.72 -> 0.90, +4.4 +- 7.3, Holm p >= 1, rho = 0.9") == (
         "0.72 → 0.90, +4.4 ± 7.3, Holm p ≥ 1, ρ = 0.9"
     )
+
+
+# ---------------------------------------------------------------- team and AI disclosure
+def test_figure_index_and_glossary_tables_are_gone():
+    assert "Figure index" not in REPORT_TEXT and "Glossary" not in REPORT_TEXT
+    assert "File in images/" not in REPORT_TEXT
+    assert "images" not in report.TABLE_ORDER and "glossary" not in report.TABLE_ORDER
+    assert not hasattr(report, "GLOSSARY")
+
+
+def test_the_report_names_team_spectrum_and_each_members_contribution():
+    from src import config
+
+    assert "Team Spectrum" in REPORT_TEXT.split("## Executive summary")[0]
+    section = REPORT_TEXT.split("## Team and contributions")[1].split("## Appendix A")[0]
+    for (name, roll, _), detail in zip(config.TEAM, config.CONTRIBUTIONS, strict=True):
+        assert f"**{name} ({roll}).** {detail}" in section
+
+
+def test_every_member_has_an_ai_disclosure_form_in_the_course_layout():
+    from src import config
+
+    appendix = REPORT_TEXT.split("## Appendix A.")[1].split("## Appendix B.")[0]
+    assert appendix.count("### AI disclosure statement:") == len(config.TEAM) == 3
+    sections = (
+        "1. Data Processing and Python Code Generation",
+        "2. Interactive Web Dashboards (JavaScript)",
+        "3. Visual Analytics Intelligence Tooling (Tableau)",
+        "4. Report Writing, Data Analysis, and Documentation",
+        "5. Integrity and Originality Validation",
+    )
+    for name, roll, _ in config.TEAM:
+        form = appendix.split(f"### AI disclosure statement: {name}")[1].split("### AI disclosure")[
+            0
+        ]
+        assert f"**Name of Student:** {name}" in form and f"**Roll Number:** {roll}" in form
+        for heading in sections:
+            assert f"**{heading}**" in form, (name, heading)
+        assert "Claude Code" in form
+
+
+def test_the_certification_is_left_for_each_student_not_signed_for_them():
+    """Only the student can certify originality; the form must not do it for them."""
+    appendix = REPORT_TEXT.split("## Appendix A.")[1].split("## Appendix B.")[0]
+    assert "I certify" not in appendix
+    assert appendix.count("TODO(team)") == 2 * 3  # certification and transcript link, per member
+
+
+def test_checkboxes_are_ticked_only_for_what_the_project_record_shows():
+    from src import report as r
+
+    assert r._checks([(True, "a"), (False, "b")]) == "- [x] a\n- [ ] b\n"

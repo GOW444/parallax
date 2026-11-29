@@ -18,15 +18,16 @@ All four must pass. `python -m src.package` lists exactly what is still missing.
 
 ## 1. The IEEE report is compiled: `report/A3_report.pdf` (Nov 29)
 
-`report/A3_report.pdf` (9.9 MB, 58 pages) was compiled from `report/latex/A3_report.tex` with
-Tectonic 0.17.0 (an XeTeX-based engine). It has the 25-page A3 report (its last page is the
+`report/A3_report.pdf` (9.9 MB, 59 pages) was compiled from `report/latex/A3_report.tex` with
+Tectonic 0.17.0 (an XeTeX-based engine). It has the 26-page A3 report (its last page is the
 "Appendix B · A1 report" divider) followed by the 33-page A1 report, appended by the `.tex` itself
 with pdfpages: no manual merge. Every figure spans both columns, tall figures are capped at 40% of
 the text height (the workflow diagram is not), and six figures that repeat a table or another
 figure are kept in `images/` but not printed (`APPENDIX_ONLY_FIGURES` in `src/report.py`; Appendix
-A lists them). That keeps the PDF under 60 pages. I rendered pages to images and looked at them:
-two columns, three authors, abstract, shaded inference boxes, 26 figures and 15 tables inside the
-A3 part, no `??` references, no LaTeX errors.
+A says so). The figure-index and glossary tables were removed. That keeps the PDF under 60 pages,
+**with one page to spare**. I rendered pages to images and looked at them: two columns, three
+authors (each with "Team Spectrum"), abstract, shaded inference boxes, 26 figures and 13 tables
+inside the A3 part, no `??` references, no LaTeX errors.
 
 Compiling it found two real bugs, both fixed in `src/export_latex.py`: floats still waiting for a
 page were printed *after* the A1 pages (a `\clearpage` was missing before `\includepdf`), and two
@@ -57,25 +58,33 @@ compile with pdfLaTeX, and save the result as `report/A3_report.pdf`.
 `../../images/` and for the A1 PDF in `../../DAS732_A1_Report.pdf` when no copy sits next to it.
 
 What to look at in the PDF before submitting:
-- float pages: the report has 39 two-column floats (26 figures and 13 of the 15 tables), so some
+- float pages: the report has 39 two-column floats (26 figures and 11 of the 13 tables), so some
   pages hold only figures; page 21 holds the last figure (Fig. 26, the forecast);
-- the typewriter text in the reproducibility paragraph (page 23) is stretched by justification;
-- adding text (for example the AI-usage note) can push the PDF past 58 pages: keep it under 60;
+- the three AI disclosure forms (Appendix A, pages 23-25) are set in small type; the typewriter text
+  in the reproducibility paragraph is stretched by justification;
+- adding text (for example the students' own certifications) can push the PDF to 60 pages, which
+  is over the limit: it has one page to spare, so keep those answers short;
 - the Word copy (`report/A3_report.docx`), the old deck (`video/A3_slides.pptx`) and the three
   speaker decks still embed figures from before the Nov 29 figure pass: the packager reports the
   first two as unstamped until they are rebuilt; the speaker decks have no generator in the repo;
-- the red **TODO(team)** marker (see section 2) must be gone: it is in the AI-usage note.
+- the six red **TODO(team)** markers (see section 2) must be gone: they are the certification and
+  transcript-link lines of the three AI disclosure forms.
 
 ## 2. Placeholders to fill (10 min), then rebuild
 
 - **Authors** are already in `TEAM` in `src/config.py` (Ravi Abhinav BT2024239, N Munjikesh
   BT2024247, Rendla Venkata Pranav BT2024221, in the order of the A1 cover). If the A3 team
-  differs from A1, change `TEAM`. The "modules led" column is `TODO(team)`: it shows in the Word
-  copy only; the IEEE author block does not use it.
-- **AI-usage note:** replace the `TODO(team)` text at the end of `src/report.py` (search for
-  `AI usage and contributions`): say what each member reviewed and verified, and link the signed
-  per-member declarations if the course requires them (A1 had them; the A3 brief does not
-  mention them, so check with the instructor).
+  differs from A1, change `TEAM`. The roles (A, B, C) and `CONTRIBUTIONS` there follow the team
+  split of `A3_PLAN.md` section 9; check that each member's description is right. The team name is
+  `TEAM_NAME` ("Spectrum").
+- **AI disclosure forms (Appendix A):** `_disclosure_form` in `src/report.py` builds one form per
+  member in the course's layout. The tool, the ticked boxes and the descriptions come from the
+  project record (the AI agent wrote the code and drafted the text); check each one is true for
+  that student. **Each student must write section 5 themselves**: the "Core Logic & Analysis
+  Statement" and the transcript link are `TODO(team)`. The form's standard certification
+  ("my own critical thinking... AI only for debugging, boilerplate and copyediting") was not filled
+  in for them, because it does not match what section 1 and 4 say. Edit the two lines in
+  `_disclosure_form`, rebuild, and check the PDF is still under 60 pages.
 - **Slide 17 and `README.md`** still say `TODO(team)`: one line per member (name, roll number,
   modules owned, part spoken in the video). The slide text is in `src/slides.py`.
 - `video/script.md` uses speakers A, B and C; replace them with names. Every member speaks.
@@ -139,7 +148,7 @@ easy to be caught out on:
 
 ## Not done by the agent (needs a person)
 
-The AI-usage note, the references check, names in the slides and README, the video, trying the
+Each student's own AI-disclosure certification (section 5 of their form), the references check, names in the slides and README, the video, trying the
 `.tex` on Overleaf (pdfLaTeX) if you want to submit from there, and the submission itself. The
 regenerated Word copy (`report/A3_report.docx`) and slides (`video/A3_slides.pptx`) are in the
 working tree and are not committed: review `git status` and commit when you are satisfied.

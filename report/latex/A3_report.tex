@@ -37,13 +37,13 @@
 
 \title{The Energy Transition, Unrolled:\\ A Two-Iteration Visual Analytics Workflow}
 \author{\IEEEauthorblockN{Ravi Abhinav}
-\IEEEauthorblockA{Roll no.~BT2024239\\ IIIT Bangalore}
+\IEEEauthorblockA{Roll no.~BT2024239\\ Team Spectrum, IIIT Bangalore}
 \and
 \IEEEauthorblockN{N Munjikesh}
-\IEEEauthorblockA{Roll no.~BT2024247\\ IIIT Bangalore}
+\IEEEauthorblockA{Roll no.~BT2024247\\ Team Spectrum, IIIT Bangalore}
 \and
 \IEEEauthorblockN{Rendla Venkata Pranav}
-\IEEEauthorblockA{Roll no.~BT2024221\\ IIIT Bangalore}
+\IEEEauthorblockA{Roll no.~BT2024221\\ Team Spectrum, IIIT Bangalore}
 \thanks{International Institute of Information Technology Bangalore (IIIT Bangalore). DAS732 Data Visualization, Term 1 2026--27, Programming Assignment 3 (A3).}}
 \maketitle
 \thispagestyle{plain}\pagestyle{plain}
@@ -789,81 +789,208 @@ What became visible & levels in one year, by dominant source & direction and spe
 \label{sec:9}
 Iteration 1 showed that a raw 2018 snapshot misleads in four ways: skewed scales, percentage shares treated as independent numbers, a single year that hides change, and a model without context. The feedback loop answered each with a transformation, most importantly by changing the unit of analysis from a country-year to a country's path. Iteration 2 then showed decoupling concentrated outside the Low tier, an income elasticity of energy of 1.20, transition archetypes that differ in direction rather than level, and no evidence that income, growth or fossil production determine how clean a grid is. What we could not show is why: that would need the mix itself as a predictor, which leaks the target, or causal data that this file does not contain.
 
-\section*{AI Usage and Contributions}
-Parts of the code, the tests and the first draft of this report were written with an AI coding agent (Claude Code, Anthropic). The results quoted in the report are read from files that the notebook writes to \texttt{results/\allowbreak{}}, and the code is covered by automated tests, a number audit and a figure audit. The agent's output has not been reviewed line by line by every team member.
+\section*{Team and Contributions}
+\textbf{Team Spectrum.} The work was split in three parts, as in the project plan; the brief requires every member to be able to explain every module in the viva.
 
-\textbf{\textcolor{red}{\textbf{TODO(team)}}:} replace this note with what each member reviewed and verified before submission, and add the signed per-member AI-usage declarations as in A1 (links) if the course requires them.
+\begin{itemize}
+\item \textbf{Ravi Abhinav (BT2024239).} Data handling, including the producer-coverage fix; the feedback loop (log transform, CLR, trajectories, income tiers); the 2019--2021 forecast.
+\item \textbf{N Munjikesh (BT2024247).} Mann--Kendall trend tests; OLS and the log-log elasticity; decoupling and Kruskal--Wallis; both clustering rounds; archetype naming and maps.
+\item \textbf{Rendla Venkata Pranav (BT2024221).} Both Random Forests and SHAP; the workflow diagram; report assembly; slides and the video edit.
+\end{itemize}
+
+The code, the tests and the first draft of this report were written with Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5). Each member's AI disclosure statement is in Appendix~\ref{app:a}.
 
 \appendices
-\section{Image index, glossary and reproducibility}
+\section{AI disclosure statements and reproducibility}
 \label{app:a}
-Every figure of this report is a file in the \texttt{images/\allowbreak{}} folder. Table~\ref{tab:14} maps each figure number to its file and to the inference it supports; Table~\ref{tab:15} defines the technical terms.
+The course's AI disclosure statement, one per team member. What the project record shows is filled in; each student's own certification (section 5) is theirs to write.
 
-\begin{table}[!tbp]
-\caption{Figure index. Rows marked `images/ only' are figures in the images folder that the report body does not repeat (their content is in a table or another figure).}
-\label{tab:14}
-\centering
-\scriptsize
-\begin{tabularx}{\columnwidth}{lYl}
-\hline
-\textbf{Figure} & \textbf{File in images/} & \textbf{Inference} \\ \hline
-1 & iter1\_\allowbreak{}missingness\_\allowbreak{}heatmap.png & -- \\
-2 & workflow.png & -- \\
-3 & iter1\_\allowbreak{}distributions.png & I1-1 \\
-4 & iter1\_\allowbreak{}gdp\_\allowbreak{}vs\_\allowbreak{}energy\_\allowbreak{}linear.png & I1-1 \\
-5 & iter1\_\allowbreak{}ols\_\allowbreak{}residuals.png & I1-1 \\
-6 & iter1\_\allowbreak{}global\_\allowbreak{}mix\_\allowbreak{}area.png & I1-3 \\
-7 & iter1\_\allowbreak{}lowcarbon\_\allowbreak{}choropleth\_\allowbreak{}2018.png & I1-3 \\
-8 & iter1\_\allowbreak{}change\_\allowbreak{}2000\_\allowbreak{}2018.png & I1-3 \\
-9 & iter1\_\allowbreak{}kmeans\_\allowbreak{}pca.png & I1-2 \\
-10 & iter1\_\allowbreak{}kmeans\_\allowbreak{}map.png & I1-2 \\
-11 & iter1\_\allowbreak{}rf\_\allowbreak{}pred\_\allowbreak{}vs\_\allowbreak{}actual.png & I1-4 \\
-12 & iter1\_\allowbreak{}rf\_\allowbreak{}residual\_\allowbreak{}map.png & I1-4 \\
-13 & loop\_\allowbreak{}skew\_\allowbreak{}before\_\allowbreak{}after.png & I1-1 \\
-14 & loop\_\allowbreak{}clr\_\allowbreak{}before\_\allowbreak{}after.png & I1-2 \\
-15 & iter2\_\allowbreak{}decoupling\_\allowbreak{}quadrant.png & I2-1 \\
-16 & iter2\_\allowbreak{}decoupling\_\allowbreak{}by\_\allowbreak{}tier.png & I2-1 \\
-17 & iter2\_\allowbreak{}slope\_\allowbreak{}lowcarbon\_\allowbreak{}by\_\allowbreak{}income.png & I2-1 \\
-18 & iter2\_\allowbreak{}loglog\_\allowbreak{}gdp\_\allowbreak{}energy.png & I2-2 \\
-19 & iter2\_\allowbreak{}k\_\allowbreak{}selection.png & I2-3 \\
-20 & iter2\_\allowbreak{}archetype\_\allowbreak{}profiles.png & I2-3 \\
-21 & iter2\_\allowbreak{}archetype\_\allowbreak{}map.png & I2-3 \\
-22 & iter2\_\allowbreak{}archetype\_\allowbreak{}small\_\allowbreak{}multiples.png & I2-3 \\
-23 & iter2\_\allowbreak{}producers\_\allowbreak{}carbon.png & I2-4 \\
-24 & iter2\_\allowbreak{}rf\_\allowbreak{}improvement.png & I2-5 \\
-25 & iter2\_\allowbreak{}shap\_\allowbreak{}summary.png & I2-5 \\
-26 & iter2\_\allowbreak{}forecast\_\allowbreak{}vs\_\allowbreak{}actual.png & I2-6 \\
-images/ only & iter1\_\allowbreak{}corr\_\allowbreak{}pearson\_\allowbreak{}vs\_\allowbreak{}spearman.png & I1-1 \\
-images/ only & iter1\_\allowbreak{}kmeans\_\allowbreak{}k\_\allowbreak{}selection.png & I1-2 \\
-images/ only & iter1\_\allowbreak{}rf\_\allowbreak{}importance.png & I1-4 \\
-images/ only & loop\_\allowbreak{}before\_\allowbreak{}after\_\allowbreak{}table.png & I1-3 \\
-images/ only & iter2\_\allowbreak{}vs\_\allowbreak{}iter1\_\allowbreak{}silhouette.png & I2-3 \\
-images/ only & iter2\_\allowbreak{}rf\_\allowbreak{}importance.png & I2-5 \\
-\hline
-\end{tabularx}
-\end{table}
+\begingroup\footnotesize
+\subsection{AI disclosure statement: Ravi Abhinav}
+DAS732 - Term 1 - 2026-27, IIITB. \textbf{Project \& Report AI Disclosure Statement} (Team Spectrum, assignment A3).
 
-\begin{table}[!tbp]
-\caption{Glossary.}
-\label{tab:15}
-\centering
-\footnotesize
-\begin{tabularx}{\columnwidth}{YY}
-\hline
-\textbf{Term} & \textbf{Meaning} \\ \hline
-Absolute / relative decoupling & GDP per person rises while energy per person falls (absolute), or rises more slowly (relative). \\ \hline
-Adjusted Rand index (ARI) & Agreement between two partitions of the same items, corrected for chance: 1 is identical, 0 is chance level. \\ \hline
-CLR (centred log-ratio) & Transform of shares that sum to 100\%: the log of each share minus the mean log of all shares, so ratios between sources are compared instead of percentages. \\ \hline
-Heteroscedasticity & Spread of the residuals that changes with the fitted value, which breaks the usual standard errors of a regression. \\ \hline
-Mean absolute error (MAE) & Average size of a prediction error, in the unit of the target. \\ \hline
-Naive forecast & Repeats the last observed value. The baseline that any forecasting method must beat. \\ \hline
-Permutation importance & Rise in held-out error when one feature's values are shuffled. \\ \hline
-pp (percentage point) & Difference between two percentages, e.g. 38\% minus 35\% is 3 pp. \\ \hline
-SHAP value & One feature's contribution to one prediction, from an average over feature subsets. \\ \hline
-Sen's slope & Median of the slopes between all pairs of points in a series: a trend estimate that outliers hardly move. \\ \hline
-Silhouette & How much closer an item lies to its own cluster than to the nearest other cluster, from $-$1 to 1. Its mean over items scores a clustering. \\ \hline
-\end{tabularx}
-\end{table}
+\textbf{Name of Student:} Ravi Abhinav
+
+\textbf{Roll Number:} BT2024239
+
+\textbf{Role in the project:} Data handling, including the producer-coverage fix; the feedback loop (log transform, CLR, trajectories, income tiers); the 2019--2021 forecast.
+
+\textbf{1. Data Processing and Python Code Generation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+\item {}[x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+\item {}[x] Statistical calculation code (SciPy / Statsmodels)
+\item {}[x] Debugging error logs or fixing code syntax
+\item \textbf{Prompts Used \& Modification Level:} Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+\end{itemize}
+
+\textbf{2. Interactive Web Dashboards (JavaScript)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} No JavaScript was written. The choropleth maps are built from Python with plotly.
+\end{itemize}
+
+\textbf{3. Visual Analytics Intelligence Tooling (Tableau)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None in A3.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} Tableau was used in A1 only; A1 has its own disclosure statements.
+\end{itemize}
+
+\textbf{4. Report Writing, Data Analysis, and Documentation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Outlining the structure of the data analysis report
+\item {}[x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+\item {}[x] Translating statistical findings into non-technical stakeholder language
+\item {}[x] Proofreading, tone refinement, and formatting text
+\item {}[x] Generating inline JSDoc or Python docstrings / comments
+\item \textbf{Description of AI Involvement:} The agent drafted the report, the slides and the speaker notes from the files in \texttt{results/\allowbreak{}} (the report is generated by \texttt{src/\allowbreak{}report.py}, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+\end{itemize}
+
+\textbf{5. Integrity and Originality Validation}
+
+\begin{itemize}
+\item \textbf{Core Logic \& Analysis Statement:} \textcolor{red}{\textbf{TODO(team)}}: to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+\item \textbf{Link to Chat Transcripts (If applicable):} \textcolor{red}{\textbf{TODO(team)}}: insert the URL, or write `none'.
+\end{itemize}
+
+\subsection{AI disclosure statement: N Munjikesh}
+DAS732 - Term 1 - 2026-27, IIITB. \textbf{Project \& Report AI Disclosure Statement} (Team Spectrum, assignment A3).
+
+\textbf{Name of Student:} N Munjikesh
+
+\textbf{Roll Number:} BT2024247
+
+\textbf{Role in the project:} Mann--Kendall trend tests; OLS and the log-log elasticity; decoupling and Kruskal--Wallis; both clustering rounds; archetype naming and maps.
+
+\textbf{1. Data Processing and Python Code Generation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+\item {}[x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+\item {}[x] Statistical calculation code (SciPy / Statsmodels)
+\item {}[x] Debugging error logs or fixing code syntax
+\item \textbf{Prompts Used \& Modification Level:} Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+\end{itemize}
+
+\textbf{2. Interactive Web Dashboards (JavaScript)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} No JavaScript was written. The choropleth maps are built from Python with plotly.
+\end{itemize}
+
+\textbf{3. Visual Analytics Intelligence Tooling (Tableau)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None in A3.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} Tableau was used in A1 only; A1 has its own disclosure statements.
+\end{itemize}
+
+\textbf{4. Report Writing, Data Analysis, and Documentation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Outlining the structure of the data analysis report
+\item {}[x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+\item {}[x] Translating statistical findings into non-technical stakeholder language
+\item {}[x] Proofreading, tone refinement, and formatting text
+\item {}[x] Generating inline JSDoc or Python docstrings / comments
+\item \textbf{Description of AI Involvement:} The agent drafted the report, the slides and the speaker notes from the files in \texttt{results/\allowbreak{}} (the report is generated by \texttt{src/\allowbreak{}report.py}, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+\end{itemize}
+
+\textbf{5. Integrity and Originality Validation}
+
+\begin{itemize}
+\item \textbf{Core Logic \& Analysis Statement:} \textcolor{red}{\textbf{TODO(team)}}: to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+\item \textbf{Link to Chat Transcripts (If applicable):} \textcolor{red}{\textbf{TODO(team)}}: insert the URL, or write `none'.
+\end{itemize}
+
+\subsection{AI disclosure statement: Rendla Venkata Pranav}
+DAS732 - Term 1 - 2026-27, IIITB. \textbf{Project \& Report AI Disclosure Statement} (Team Spectrum, assignment A3).
+
+\textbf{Name of Student:} Rendla Venkata Pranav
+
+\textbf{Roll Number:} BT2024221
+
+\textbf{Role in the project:} Both Random Forests and SHAP; the workflow diagram; report assembly; slides and the video edit.
+
+\textbf{1. Data Processing and Python Code Generation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Data cleaning, filtering, or restructuring scripts (Pandas / NumPy)
+\item {}[x] Plot/Chart generation boilerplate (Matplotlib / Seaborn / Plotly)
+\item {}[x] Statistical calculation code (SciPy / Statsmodels)
+\item {}[x] Debugging error logs or fixing code syntax
+\item \textbf{Prompts Used \& Modification Level:} Step-by-step requests to implement each phase of the project plan (data cleaning, features, statistics, models, figures, audits, report generator). The agent wrote the scripts; the team ran them and they are checked by automated tests, a number audit and a figure audit. The code has not been reviewed line by line by every team member.
+\end{itemize}
+
+\textbf{2. Interactive Web Dashboards (JavaScript)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} No JavaScript was written. The choropleth maps are built from Python with plotly.
+\end{itemize}
+
+\textbf{3. Visual Analytics Intelligence Tooling (Tableau)}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} None in A3.
+\item \textbf{Specific Applications:}
+\item {}[x] None
+\item \textbf{Description of AI Involvement:} Tableau was used in A1 only; A1 has its own disclosure statements.
+\end{itemize}
+
+\textbf{4. Report Writing, Data Analysis, and Documentation}
+
+\begin{itemize}
+\item \textbf{Tool(s) Used:} Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5).
+\item \textbf{Specific Applications:}
+\item {}[ ] None
+\item {}[x] Outlining the structure of the data analysis report
+\item {}[x] Drafting descriptions of visual patterns, trends, or dashboard anomalies
+\item {}[x] Translating statistical findings into non-technical stakeholder language
+\item {}[x] Proofreading, tone refinement, and formatting text
+\item {}[x] Generating inline JSDoc or Python docstrings / comments
+\item \textbf{Description of AI Involvement:} The agent drafted the report, the slides and the speaker notes from the files in \texttt{results/\allowbreak{}} (the report is generated by \texttt{src/\allowbreak{}report.py}, so every number is read from those files, not typed). The text is AI-drafted, not only polished, and contains verbatim AI text throughout. The team has not yet reviewed every sentence.
+\end{itemize}
+
+\textbf{5. Integrity and Originality Validation}
+
+\begin{itemize}
+\item \textbf{Core Logic \& Analysis Statement:} \textcolor{red}{\textbf{TODO(team)}}: to be written and signed by the student. The form's standard certification is not filled in on the student's behalf, because the AI drafted code and text (sections 1 and 4).
+\item \textbf{Link to Chat Transcripts (If applicable):} \textcolor{red}{\textbf{TODO(team)}}: insert the URL, or write `none'.
+\end{itemize}
+
+\endgroup
+All 32 figures are files in the \texttt{images/\allowbreak{}} folder; this report prints 26 of them, and the other 6 repeat a table or another figure.
 
 \textbf{Reproducibility.} \texttt{pip install -r requirements.txt}, then run \texttt{notebooks/\allowbreak{}A3\_\allowbreak{}workflow.ipynb} top to bottom; it regenerates \texttt{data/\allowbreak{}processed/\allowbreak{}}, \texttt{images/\allowbreak{}} and \texttt{results/\allowbreak{}} from the raw CSV with random\_\allowbreak{}state = 42. \texttt{python -m src.report} rebuilds this report. \texttt{pytest} covers every transform, guard and test.
 

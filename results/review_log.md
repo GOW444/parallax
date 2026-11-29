@@ -1137,3 +1137,31 @@ registry rows). What was wrong, and what was done:
 - **Not done.** The archetype names themselves were not changed (that needs the figure, slide and
   deck regeneration the team has not decided on). The AI-usage note, the video, the speaker decks'
   `[Speaker N]` and their old figures are the team's.
+
+
+## Figure-index and glossary tables removed; team, contributions and AI disclosures · Nov 29, 2026
+
+- **Removed.** The figure-index table and the glossary table are gone from Appendix A (the
+  `GLOSSARY` list and the `images` / `glossary` table slots too). Appendix A now says that all 32
+  figures are in `images/` and that the report prints 26. The terms the glossary defined are also
+  explained where they are first used (decoupling, CLR, adjusted Rand index, silhouette).
+- **Team Spectrum and contributions.** The team name (`TEAM_NAME`) is on the cover and under each
+  author in the IEEE title block. A "Team and contributions" section lists what each member did
+  (`CONTRIBUTIONS` in `config.py`, from the team split of `A3_PLAN.md` section 9; the mapping of
+  members to the letters A, B, C is as recorded in `config.TEAM`).
+- **AI disclosure.** Appendix A holds one "Project & Report AI Disclosure Statement" per member in
+  the course form's layout (five sections, checkboxes, the same headings), set in small type.
+  Filled in from the project record: tool Claude Code; ticked uses for Python code (data cleaning,
+  plots, statistics, debugging) and for report writing (outline, drafting descriptions, plain-
+  language findings, formatting, docstrings); JavaScript and Tableau: none in A3; the description
+  says the text is AI-drafted with verbatim AI text and that not every member has reviewed every
+  line or sentence. **Not filled in on the students' behalf:** section 5, the "Core Logic & Analysis
+  Statement", and the chat-transcript link. They stay `TODO(team)` (two per form, six in the PDF):
+  the form's standard certification says AI served "exclusively" for debugging, boilerplate and
+  copyediting, which contradicts sections 1 and 4, and only the student can certify originality.
+- **Checked.** 198 tests pass (5 new: tables gone, team and contributions, three forms with all
+  five headings, certification not signed for anyone, checkbox helper); ruff clean; compiled with
+  Tectonic: 59 pages (26 report + 33 A1 unchanged), 26 figures, 13 tables, no unresolved references,
+  no errors; `.tex` and PDF stamped. **One page to spare** under the 60-page limit.
+- **Not verified.** That each ticked box is true for each individual student (the record is
+  project-level, not per person); the contribution descriptions (from the plan); pdfLaTeX / Overleaf.

@@ -547,16 +547,32 @@ PLAN_HYPOTHESES_ITER2 = {
 }
 
 # --- Report (src/report.py) ---------------------------------------------------------------
+TEAM_NAME = "Spectrum"  # the team name, as on the A1 cover page
 # Authors (name, roll number, modules led), in the order of the A1 cover page (copied from
-# DAS732_A1_Report.pdf, page 1). Which member led which A3 module is for the team to fill in;
-# the TODO(team) marker makes src/package.py refuse to call the package final until it is
-# replaced. The A3_PLAN.md section 9 split is: A data handling, feedback loop and forecast;
-# B statistics, clustering and maps; C supervised models, diagram, report, slides and video.
+# DAS732_A1_Report.pdf, page 1). The modules led follow the A3_PLAN.md section 9 split (A, B, C,
+# confirmed Nov 21); which member took which letter was confirmed by N Munjikesh on Nov 29:
+# Ravi Abhinav = A, N Munjikesh = B, Rendla Venkata Pranav = C.
 TEAM = [
-    ("Ravi Abhinav", "BT2024239", "TODO(team) modules led"),
-    ("N Munjikesh", "BT2024247", "TODO(team) modules led"),
-    ("Rendla Venkata Pranav", "BT2024221", "TODO(team) modules led"),
+    ("Ravi Abhinav", "BT2024239", "Data handling, feedback loop, 2019–21 forecast"),
+    ("N Munjikesh", "BT2024247", "Statistics, clustering, archetypes, maps"),
+    (
+        "Rendla Venkata Pranav",
+        "BT2024221",
+        "Supervised models (Random Forests, SHAP), workflow diagram, report, slides, video edit",
+    ),
 ]
+# What each member did, from the A3_PLAN.md section 9 split (the same order as TEAM). Shown in the
+# report's "Team and contributions" section.
+CONTRIBUTIONS = [
+    "Data handling, including the producer-coverage fix; the feedback loop (log transform, "
+    "CLR, trajectories, income tiers); the 2019–2021 forecast.",
+    "Mann–Kendall trend tests; OLS and the log-log elasticity; decoupling and "
+    "Kruskal–Wallis; both clustering rounds; archetype naming and maps.",
+    "Both Random Forests and SHAP; the workflow diagram; report assembly; slides and the "
+    "video edit.",
+]
+# AI tool used by the whole team, as stated in every member's disclosure statement.
+AI_TOOL = "Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5)"
 # Facts quoted from the A1 report (DAS732_A1_Report.pdf: "Dataset and Preprocessing", p. 4, and
 # Section A, p. 7). They describe A1's own results, so they cannot be read from results/.
 A1_COMPLETE_CASE_PANELS = (63, 165, 51)  # countries: energy 1990-2022, GDP 2018, mix 2000-2022

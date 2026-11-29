@@ -171,6 +171,7 @@ def test_authors_are_the_ones_on_the_a1_cover():
     assert names == ["Ravi Abhinav", "N Munjikesh", "Rendla Venkata Pranav"]
     for name, roll, _ in config.TEAM:
         assert rf"\IEEEauthorblockN{{{name}}}" in TEX and roll in TEX
+    assert TEX.count("Team Spectrum, IIIT Bangalore") == len(config.TEAM)
 
 
 def test_every_figure_table_and_reference_of_the_report_is_in_the_tex():
@@ -208,7 +209,7 @@ def test_no_number_is_lost_in_conversion():
     number = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
     body_md = REPORT_TEXT.split("## 1. Introduction")[1].split("## 10. References")[0]
     body_tex = TEX.split(r"\section{Introduction and research question}")[1].split(
-        r"\section*{AI Usage"
+        r"\section*{Team and Contributions}"
     )[0]
     missing = [n for n in set(number.findall(body_md)) if n not in body_tex]
     # figure and table numbers become \ref labels, and "Table 1" style words are not numbers here
