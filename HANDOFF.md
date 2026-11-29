@@ -5,8 +5,8 @@ can. **Every member must attend the viva (week of Nov 30); anyone absent gets 0 
 
 The analysis, notebook, tests and audits are finished. The report exists in two forms, both
 generated from `results/` by the same code: a **two-column IEEE-style LaTeX report** (the one to
-submit) and a Word copy. What is left is compiling the LaTeX once, the references check, the AI
-note, the video and the submission itself.
+submit; already compiled to PDF) and a Word copy. What is left is the references check, the
+AI note, the video and the submission itself.
 
 ## 0. Check the repo is green (2 min)
 
@@ -16,40 +16,43 @@ pytest -q && ruff check src tests && python -m src.number_audit && python -m src
 
 All four must pass. `python -m src.package` lists exactly what is still missing.
 
-## 1. Compile the IEEE report (10 min) — nobody has compiled it yet
+## 1. The IEEE report is compiled: `report/A3_report.pdf` (Nov 29)
 
-The agent had no TeX compiler, so `report/latex/A3_report.tex` is **checked statically only**
-(braces, environments, labels, citations, characters; `tests/test_export_latex.py`) and has
-never been through pdfLaTeX. Do this first, so any compile error is found early.
+`report/A3_report.pdf` (10.9 MB, 56 pages) was compiled from `report/latex/A3_report.tex` with
+Tectonic 0.17.0 (an XeTeX-based engine). It has the 23-page A3 report followed by the 33-page A1
+report as Appendix B (appended by the `.tex` itself with pdfpages: no manual merge). I rendered
+pages to images and looked at them: two columns, three authors, abstract, shaded inference boxes,
+all 32 figures and 15 tables inside the A3 part, no `??` references, no LaTeX errors.
 
-**Overleaf (easiest; IEEEtran and pdfpages are built in):** New Project → Upload Project →
-`report/A3_report_overleaf.zip`. Main file `A3_report.tex`, compiler pdfLaTeX. It compiles twice
-automatically. Download the PDF.
+Compiling it found two real bugs, both fixed in `src/export_latex.py`: floats still waiting for a
+page were printed *after* the A1 pages (a `\clearpage` was missing before `\includepdf`), and two
+figures vanished. Static checks alone had missed both.
 
-**Local TeX Live / MiKTeX:**
+**Not tested:** pdfLaTeX (the Overleaf default). The `.tex` uses only standard packages and
+should compile there, but the PDF in the repo comes from Tectonic. If Overleaf gives an error,
+send me the first line of the log starting with `!`.
+
+**The PDF must be rebuilt after every change** (the packager flags it when it is older than the
+`.tex` or the results):
 
 ```bash
-python -m src.report && python -m src.export_latex     # rebuilds report/latex/ and the zip
-cd report/latex && pdflatex A3_report.tex && pdflatex A3_report.tex
+python -m src.report && python -m src.export_latex       # rebuilds report/latex/A3_report.tex
+tectonic report/latex/A3_report.tex --outdir report      # or: cd report/latex && pdflatex A3_report.tex (twice)
 ```
 
-Save the result as `report/A3_report.pdf` (the packager looks for that path). **The A1 report
-is appended by the `.tex` itself** (pdfpages, Appendix B, last pages): no manual merge.
+Tectonic is one binary (https://github.com/tectonic-typesetting/tectonic/releases); it downloads
+the TeX packages it needs on first use. Or use Overleaf: upload `report/A3_report_overleaf.zip`
+(`.tex` + 32 images + the A1 PDF; upload the zip, not the `.tex` alone, or the images are missing),
+compile with pdfLaTeX, and save the result as `report/A3_report.pdf`.
 
-If it does not compile, send me the first error in the log (the line starting with `!`).
+**Compiling from a clone of the repository also works**: the `.tex` looks for the images in
+`../../images/` and for the A1 PDF in `../../DAS732_A1_Report.pdf` when no copy sits next to it.
 
-What to look at in the PDF:
-- the title block shows the three authors (copied from the A1 cover page) and two columns;
-- the abstract, index terms and roman-numbered sections are there;
-- figures: 21 span both columns, 11 sit in one column; check none is illegible, and that no
-  float page is mostly empty (the report has 34 two-column floats, so a few float pages are
-  expected);
-- every `Fig.`/`Table`/section cross-reference shows a number, never `??` (if one does, run
-  pdfLaTeX a second time);
-- the red **TODO(team)** markers (see section 2) are gone before you submit;
-- page count: a rough area estimate gives about 22–28 pages for the A3 part (not measured; 32
-  figures at two-column width take about 13 pages' worth of space). The A1 report adds its own
-  33 pages at the end.
+What to look at in the PDF before submitting:
+- float pages: the report has 34 two-column floats, so some pages hold only figures; the last
+  A3 page (23) holds only Figure 32 and is mostly empty;
+- the typewriter text in the reproducibility paragraph (page 21) is stretched by justification;
+- the red **TODO(team)** marker (see section 2) must be gone: it is in the AI-usage note.
 
 ## 2. Placeholders to fill (10 min), then rebuild
 
@@ -124,7 +127,7 @@ easy to be caught out on:
 
 ## Not done by the agent (needs a person)
 
-Compiling the LaTeX (never done), the AI-usage note, the references check, names in the slides and
-README, the video, the PDF export and the submission itself. Today's changes (report generator,
-both exporters, tests, docs, regenerated report and slides) are in the working tree and are not
-committed: review `git status` and commit when you are satisfied.
+The AI-usage note, the references check, names in the slides and README, the video, trying the
+`.tex` on Overleaf (pdfLaTeX) if you want to submit from there, and the submission itself. The
+regenerated Word copy (`report/A3_report.docx`) and slides (`video/A3_slides.pptx`) are in the
+working tree and are not committed: review `git status` and commit when you are satisfied.

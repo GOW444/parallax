@@ -88,10 +88,17 @@ def _stale(root: Path) -> list[str]:
             "python -m src.report && python -m src.export_latex",
         ),
         ("video/A3_slides.pptx", "python -m src.slides"),
+        (
+            "report/A3_report.pdf",
+            "python -m src.export_latex, then compile report/latex/A3_report.tex again",
+        ),
     ):
         path = root / name
         if path.exists() and path.stat().st_mtime < newest:
             out.append(f"{name}: older than results/ (regenerate with: {command})")
+    tex, pdf = root / "report/latex/A3_report.tex", root / "report/A3_report.pdf"
+    if tex.exists() and pdf.exists() and pdf.stat().st_mtime < tex.stat().st_mtime:
+        out.append("report/A3_report.pdf: older than report/latex/A3_report.tex (compile it again)")
     return out
 
 

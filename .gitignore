@@ -21,7 +21,8 @@ desktop.ini
 submission/
 submission.zip
 
-# LaTeX build (python -m src.export_latex stages images and the A1 PDF next to the .tex)
+# LaTeX build: python -m src.export_latex copies images/ and the A1 PDF next to the .tex for the
+# Overleaf zip. Inside a clone the .tex finds the repository's own images/ and A1 PDF instead.
 report/latex/images/
 report/latex/DAS732_A1_Report.pdf
 report/latex/*.aux

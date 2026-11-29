@@ -15,6 +15,9 @@
 \usepackage{url}
 \usepackage{pdfpages}
 \urlstyle{same}
+% Images are looked up next to this file (the Overleaf zip has an images/ folder) and, when the
+% file is compiled inside a clone of the repository, in the repository's own images/ folder.
+\graphicspath{{images/}{../../images/}}
 \colorlet{shadecolor}{blue!6}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \setlist[itemize]{leftmargin=*,nosep,topsep=2pt}
@@ -116,7 +119,7 @@ Fig.~\ref{fig:1} shows where the data are missing. The gaps form whole blocks ra
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_missingness_heatmap.png}
+\includegraphics[width=\textwidth]{iter1_missingness_heatmap.png}
 \caption{Percent of the 219 countries and territories missing each core column in each year 2000-2021, marking the 2017 producer-data break and the end of GDP after 2018. \emph{Why this chart:} A column-by-year heatmap shows the structure of missingness (whole blocks versus scattered cells) for every variable at once, which a table of \textasciitilde{}400 numbers cannot.}
 \label{fig:1}
 \end{figure*}
@@ -145,7 +148,7 @@ Keim et al.~\cite{r2} describe visual analytics as a loop between data, visualiz
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=0.8\textwidth]{images/workflow.png}
+\includegraphics[width=\textwidth]{workflow.png}
 \caption{(a) The generic Keim et al. diamond, rolled, with its feedback loop back to Data. (b) Our application unrolled: one oval per module in the order it ran, coloured by diamond stage, with three lanes per iteration ([Statistics], [Unsupervised], [Supervised]) and a single forward edge labelled `Feedback loop' carrying the four inference $\rightarrow$ transformation pairs. \emph{Why this chart:} Showing the rolled diamond next to its unrolled form makes the feedback loop explicit: the cycle becomes one labelled forward edge, with no self-loops or back-edges, as the brief asks, and every model is visibly followed by a visualization and a piece of knowledge.}
 \label{fig:2}
 \end{figure*}
@@ -240,28 +243,28 @@ Fig.~\ref{fig:3} shows how four variables are distributed across countries in 20
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter1_distributions.png}
+\includegraphics[width=\columnwidth]{iter1_distributions.png}
 \caption{Histograms of energy, GDP and electricity per person and grid carbon intensity across countries in 2018, on raw scales, with median and skewness. \emph{Why this chart:} Histograms show the shape of each distribution (skew, long tails, outliers), which decides whether raw scales are suitable for distance-based models and OLS.}
 \label{fig:3}
 \end{figure}
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter1_gdp_vs_energy_linear.png}
+\includegraphics[width=\columnwidth]{iter1_gdp_vs_energy_linear.png}
 \caption{GDP per person vs primary energy per person in 2018 on linear axes, bubble area = population; top-10 energy users and the 3 most populous countries labelled. \emph{Why this chart:} A scatter is the standard view of a relationship between two quantities; bubble size adds population, so the reader sees that the axes are set by a few small states while most people live in the crowded bottom-left corner.}
 \label{fig:4}
 \end{figure}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_corr_pearson_vs_spearman.png}
+\includegraphics[width=\textwidth]{iter1_corr_pearson_vs_spearman.png}
 \caption{Pearson and Spearman correlation matrices of 7 key variables in 2018 (same countries), with cells where the two differ by at least 0.2 outlined. \emph{Why this chart:} Side-by-side annotated heatmaps make the two coefficient matrices directly comparable cell by cell; outlining large gaps points to non-linearity and outliers.}
 \label{fig:5}
 \end{figure*}
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter1_ols_residuals.png}
+\includegraphics[width=\columnwidth]{iter1_ols_residuals.png}
 \caption{Residuals against fitted values for the raw-scale OLS of energy per person on GDP per person (2018), with a LOWESS trend and the 5 largest residuals labelled. \emph{Why this chart:} The residual-vs-fitted plot is the standard regression diagnostic: a funnel shows heteroscedasticity and a curved trend shows non-linearity, both of which a single R-squared hides.}
 \label{fig:6}
 \end{figure}
@@ -284,21 +287,21 @@ Fig.~\ref{fig:7} shows world electricity generation by source over 2000-2021, su
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_global_mix_area.png}
+\includegraphics[width=\textwidth]{iter1_global_mix_area.png}
 \caption{World electricity generation by source 2000-2021, summed over a fixed panel of countries, with the fossil/low-carbon boundary and the low-carbon share. \emph{Why this chart:} A stacked area shows both the total and each source's contribution over time, so growth in total demand and the shift between sources are visible in one view.}
 \label{fig:7}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_lowcarbon_choropleth_2018.png}
+\includegraphics[width=\textwidth]{iter1_lowcarbon_choropleth_2018.png}
 \caption{Share of each country's electricity from nuclear and renewables in 2018, on a fixed 0-100\% scale; excluded countries in grey. \emph{Why this chart:} A choropleth shows the spatial pattern of the energy transition (regional clusters such as hydro-rich South America and fossil-based Middle East) that a table or bar chart would hide.}
 \label{fig:8}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_change_2000_2018.png}
+\includegraphics[width=\textwidth]{iter1_change_2000_2018.png}
 \caption{Each country's change in low-carbon electricity share between 2000-02 and 2016-18 (histogram, with the $\pm$ threshold for a large change) and its rank at both endpoints (rank-rank scatter), top movers labelled. \emph{Why this chart:} The histogram shows how large changes are and in which direction; the rank-rank scatter shows whether countries keep their positions (diagonal) or overtake each other, which is exactly what a single-year snapshot cannot show.}
 \label{fig:9}
 \end{figure*}
@@ -322,21 +325,21 @@ We ran K-means on the 8 standardised mix shares and 3 intensities (n = 205 count
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_kmeans_k_selection.png}
+\includegraphics[width=\textwidth]{iter1_kmeans_k_selection.png}
 \caption{K-means inertia (elbow) and mean silhouette for k = 2..8 on the standardised 2018 mix shares and intensities, with the k chosen by the pre-set rule marked. \emph{Why this chart:} Line charts over k are the standard way to compare cluster counts; showing the elbow and the silhouette side by side, with silhouette strength bands shaded, makes the choice of k checkable instead of a judgement call.}
 \label{fig:10}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_kmeans_pca.png}
+\includegraphics[width=\textwidth]{iter1_kmeans_pca.png}
 \caption{Countries on the first two principal components of the iteration 1 clustering features, coloured by K-means cluster, next to a correlation circle of the feature loadings. \emph{Why this chart:} A PCA biplot is the usual way to see 11-dimensional clusters in 2-D and to read which features separate them; splitting points and arrows into two panels with the same axes keeps both readable.}
 \label{fig:11}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_kmeans_map.png}
+\includegraphics[width=\textwidth]{iter1_kmeans_map.png}
 \caption{Each country's iteration 1 K-means cluster (k = 8) on a world map. \emph{Why this chart:} A categorical choropleth shows whether clusters follow geography (regional resource endowments) or cut across it, which a scatter plot cannot show.}
 \label{fig:12}
 \end{figure*}
@@ -361,21 +364,21 @@ A Random Forest~\cite{r12} (500 trees, 5-fold cross-validation, n = 165) predict
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter1_rf_pred_vs_actual.png}
+\includegraphics[width=\columnwidth]{iter1_rf_pred_vs_actual.png}
 \caption{Out-of-fold Random Forest predictions of 2018 grid carbon intensity against the actual values, with the 1:1 line, the mean-predictor baseline, cross-validated metrics and the 8 largest errors named; colour = dominant source (display only). \emph{Why this chart:} A predicted-vs-actual scatter shows both overall fit (distance from the 1:1 line) and which countries fail; colouring by a variable the model never saw reveals systematic error that one R-squared value hides.}
 \label{fig:13}
 \end{figure}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_rf_importance.png}
+\includegraphics[width=\textwidth]{iter1_rf_importance.png}
 \caption{Permutation importance of each Random Forest feature on held-out folds: the mean rise in MAE (gCO$_2$/kWh) when the feature is shuffled, with $\pm$1 sd whiskers. \emph{Why this chart:} Sorted horizontal bars compare a handful of features on one scale and leave room for long names; the error bars show whether an importance is distinguishable from 0.}
 \label{fig:14}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter1_rf_residual_map.png}
+\includegraphics[width=\textwidth]{iter1_rf_residual_map.png}
 \caption{Out-of-fold Random Forest residual (actual minus predicted carbon intensity, 2018) for each of the countries in the RF set, on a diverging scale centred at 0. \emph{Why this chart:} A diverging choropleth centred at zero shows whether errors cluster in space (e.g. hydro-rich regions under one colour), which a residual table cannot show.}
 \label{fig:15}
 \end{figure*}
@@ -427,21 +430,21 @@ Fig.~\ref{fig:16} lists what changed, Fig.~\ref{fig:17} shows the effect of log1
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/loop_before_after_table.png}
+\includegraphics[width=\textwidth]{loop_before_after_table.png}
 \caption{Before/after table of the feedback loop: unit of analysis, rows, years, feature columns, scale, mix representation, income context and time information, each linked to the iteration 1 inference that triggered it. \emph{Why this chart:} A two-column table states exactly what changed in the data, with computed counts; it is the clearest proof that the loop transformed the data rather than restyled it.}
 \label{fig:16}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/loop_skew_before_after.png}
+\includegraphics[width=\textwidth]{loop_skew_before_after.png}
 \caption{Histograms of energy, electricity and GDP per person in 2018, raw (top) and after log1p (bottom), with n and skewness from results/loop\_\allowbreak{}skew.csv. \emph{Why this chart:} Paired histograms on the same countries show the shape change directly: a long right tail on the raw scale becomes a roughly symmetric distribution after log1p.}
 \label{fig:17}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/loop_clr_before_after.png}
+\includegraphics[width=\textwidth]{loop_clr_before_after.png}
 \caption{PCA of the 2018 electricity mix for the iteration 2 countries: z-scored raw shares (left) vs CLR log-ratios (right), coloured by dominant source, with the pair whose distance rank rises most joined in both panels. \emph{Why this chart:} Side-by-side PCA scatters of the same countries show how the representation changes the geometry: which countries are neighbours, and how much variance the first two components hold.}
 \label{fig:18}
 \end{figure*}
@@ -477,21 +480,21 @@ Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_decoupling_quadrant.png}
+\includegraphics[width=\columnwidth]{iter2_decoupling_quadrant.png}
 \caption{Each country's yearly growth of GDP per person vs energy use per person (2000-02 to 2016-18), with the 45-degree and zero lines, the decoupling classes and their counts; colour = data-derived income tier, hollow = small state. \emph{Why this chart:} A growth-vs-growth scatter turns decoupling into geometry: the 45-degree line separates relative decoupling from coupling and the zero line marks absolute decoupling, so the class of every country is visible at once.}
 \label{fig:19}
 \end{figure}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_decoupling_by_tier.png}
+\includegraphics[width=\textwidth]{iter2_decoupling_by_tier.png}
 \caption{Decoupling (GDP growth minus energy growth, pp per year) per income tier: box plot plus every country, n per tier, the Kruskal-Wallis p and the Holm-corrected pairs that differ. \emph{Why this chart:} A box plot with the points overlaid shows each tier's median and spread and every country behind it, which matters with \textasciitilde{}40 countries per tier; the test results sit on the same figure.}
 \label{fig:20}
 \end{figure*}
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_slope_lowcarbon_by_income.png}
+\includegraphics[width=\columnwidth]{iter2_slope_lowcarbon_by_income.png}
 \caption{Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the interquartile range at each end and the median per-country change. \emph{Why this chart:} A slope chart compares four groups at two time points with one line each: the direction and steepness of each line is the tier's change, and crossings are immediately visible.}
 \label{fig:21}
 \end{figure}
@@ -516,7 +519,7 @@ We regress log energy per person on log GDP per person with heteroscedasticity-r
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_loglog_gdp_energy.png}
+\includegraphics[width=\columnwidth]{iter2_loglog_gdp_energy.png}
 \caption{Energy vs GDP per person (2018) on log-log axes with the OLS fit, its HC3 95\% confidence band, the elasticity with CI, R-squared and Breusch-Pagan p; the largest residuals are named. \emph{Why this chart:} Log axes turn a multiplicative relationship into a straight line whose slope is the elasticity, and spread the countries that crowded the corner of the raw-scale plot.}
 \label{fig:22}
 \end{figure}
@@ -555,35 +558,35 @@ A5 & Hydro grids, low-carbon share falling & 19 & $-$1.36 & Vietnam, Tanzania, P
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_k_selection.png}
+\includegraphics[width=\columnwidth]{iter2_k_selection.png}
 \caption{K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; circled points have a cluster under 5 countries. \emph{Why this chart:} Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve.}
 \label{fig:23}
 \end{figure}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_vs_iter1_silhouette.png}
+\includegraphics[width=\textwidth]{iter2_vs_iter1_silhouette.png}
 \caption{Mean silhouette of K-means on the same 152 countries in the iteration 1 feature space (at k = 8 and at the iteration 2 k) and in the iteration 2 space. \emph{Why this chart:} A bar per feature space on one axis answers a single question: did the transformation make clusters better separated? Reference lines mark the Kaufman-Rousseeuw cut-offs.}
 \label{fig:24}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_archetype_profiles.png}
+\includegraphics[width=\textwidth]{iter2_archetype_profiles.png}
 \caption{Standardised centroid of every archetype on the 9 trajectory and 8 CLR features. \emph{Why this chart:} A diverging heatmap centred at 0 shows at a glance which features separate which archetype, and the black line splits trajectory features from mix features.}
 \label{fig:25}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_archetype_map.png}
+\includegraphics[width=\textwidth]{iter2_archetype_map.png}
 \caption{Archetype of every country in the iteration 2 set (small states assigned post hoc). \emph{Why this chart:} A categorical choropleth checks whether the archetypes are geographic blocs or cut across regions, which the heatmap cannot show.}
 \label{fig:26}
 \end{figure*}
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_archetype_small_multiples.png}
+\includegraphics[width=\textwidth]{iter2_archetype_small_multiples.png}
 \caption{Median and interquartile band of the low-carbon share of electricity, 2000-2021, per archetype. \emph{Why this chart:} One panel per archetype on a shared y axis shows each group's path without the overplotting of 160 lines, and makes levels directly comparable.}
 \label{fig:27}
 \end{figure*}
@@ -613,7 +616,7 @@ We compare the 2018 grid carbon intensity of fossil producers with all other cou
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_producers_carbon.png}
+\includegraphics[width=\columnwidth]{iter2_producers_carbon.png}
 \caption{Grid carbon intensity in 2018 for fossil producers (production $\geq$ own energy use, 2000-16 means) and all other countries, with the Mann-Whitney test. \emph{Why this chart:} A box plot with every country overlaid compares two groups' medians and spreads and shows the exceptions (clean-grid producers) that a bar of means would hide.}
 \label{fig:28}
 \end{figure}
@@ -638,21 +641,21 @@ RF v2 adds the history and context features asked for by I1-4 to the iteration 1
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_rf_improvement.png}
+\includegraphics[width=\textwidth]{iter2_rf_improvement.png}
 \caption{Cross-validated R$^2$ and MAE of the mean predictor, RF v1 and RF v2 on the same countries and folds (bars = mean, whiskers = fold sd, lines = paired folds). \emph{Why this chart:} Bars with fold error bars show the size of the change against fold-to-fold noise, and the paired lines show whether v2 wins consistently or only on average.}
 \label{fig:29}
 \end{figure*}
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_rf_importance.png}
+\includegraphics[width=\columnwidth]{iter2_rf_importance.png}
 \caption{Held-out permutation importance of every RF v2 feature (rise in MAE when shuffled). \emph{Why this chart:} A sorted horizontal bar chart ranks features and its error bars show which importances are distinguishable from zero; colour marks the features the loop added.}
 \label{fig:30}
 \end{figure}
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=\columnwidth]{images/iter2_shap_summary.png}
+\includegraphics[width=\columnwidth]{iter2_shap_summary.png}
 \caption{SHAP beeswarm for RF v2: one dot per country and feature; position = how much that feature pushed the prediction, colour = the feature's value (red high, blue low). \emph{Why this chart:} A beeswarm shows both how much a feature matters and in which direction its high and low values push the prediction, which a bar of mean importance cannot show.}
 \label{fig:31}
 \end{figure}
@@ -694,7 +697,7 @@ P5: Hydro grids & 1.21 & 5.0 & 1.07 & 1.16 \\
 
 \begin{figure*}[!tp]
 \centering
-\includegraphics[width=\textwidth]{images/iter2_forecast_vs_actual.png}
+\includegraphics[width=\textwidth]{iter2_forecast_vs_actual.png}
 \caption{Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95\% interval and the actual values. \emph{Why this chart:} Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value.}
 \label{fig:32}
 \end{figure*}
@@ -935,5 +938,7 @@ The A1 report (\emph{The World Energy Transition, 1990--2022}, Team Spectrum) is
 \bibitem{r23} L. Kaufman and P. J. Rousseeuw (1990). \emph{Finding Groups in Data: An Introduction to Cluster Analysis}. Wiley, New York.
 \end{thebibliography}
 
-\includepdf[pages=-,fitpaper=true]{DAS732_A1_Report.pdf}
+\clearpage
+\IfFileExists{DAS732_A1_Report.pdf}{\def\AonePDF{DAS732_A1_Report.pdf}}{\def\AonePDF{../../DAS732_A1_Report.pdf}}
+\includepdf[pages=-,fitpaper=true]{\AonePDF}
 \end{document}

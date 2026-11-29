@@ -1049,3 +1049,26 @@ the author names copied from the A1 report.
   see. Float placement, the page count (a rough estimate is 22–28 pages for the A3 part), figure
   legibility at one-column width (checked by eye for two figures only) and the look of the
   title block are unchecked. See `HANDOFF.md`, section 1.
+
+
+## LaTeX compiled to PDF · Nov 29, 2026
+
+- **Compiled.** Tectonic 0.17.0 (XeTeX engine; official release, SHA-256 checked against the
+  digest published on the GitHub release) compiled `report/latex/A3_report.tex` into
+  `report/A3_report.pdf`: 56 pages, of which 23 are the report and 33 the appended A1 report.
+  Pages were rendered to images and inspected (title block, abstract, inference boxes, wide and
+  narrow figures, the workflow diagram, the A1 cover). All 32 figures and 15 tables are inside the
+  A3 part; no unresolved references; no LaTeX errors. The same file also compiles from a plain clone
+  of the repository (images from `../../images/`, A1 PDF from the repository root).
+- **Bugs found only by compiling, fixed in `src/export_latex.py`.** (1) A missing `\clearpage`
+  before `\includepdf` printed the last figures (31 and 32 in one variant, 28 to 32 and two tables
+  in the first build) after the A1 pages. (2) Figures 26 and 27 were missing from the first build
+  altogether. Both disappeared with the `\clearpage`. (3) The images were not found when the `.tex`
+  was used without the staged `images/` folder (the likely reason the user saw no pictures):
+  `\graphicspath` now also tries `../../images/`. Tests were added for each.
+- **A wrong statement of mine, corrected.** I said the A1 PDF was 197 KB; it is 3.2 MB (my `ls |
+  awk` read the group-ID column because the user name contains a space). The A1 PDF is therefore not
+  copied into the repository: the `.tex` falls back to the root copy instead.
+- **Not verified.** pdfLaTeX / Overleaf was not tried. Float placement leaves some pages with only
+  figures and a mostly empty last page (23). The references, the AI-usage note and the "modules
+  led" placeholder are still open.

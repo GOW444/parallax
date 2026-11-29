@@ -92,7 +92,7 @@ def test_a_table_always_gets_a_stretching_column():
 def test_wide_and_tall_figures_choose_the_float_class():
     assert xl.figure_block(2, "workflow.png", "c")[0].startswith(r"\begin{figure*}")
     assert xl.figure_block(3, "iter1_distributions.png", "c")[0].startswith(r"\begin{figure}[")
-    assert r"0.8\textwidth" in "".join(xl.figure_block(2, "workflow.png", "c"))
+    assert r"width=\textwidth]{workflow.png}" in "".join(xl.figure_block(2, "workflow.png", "c"))
 
 
 def test_floats_may_use_float_pages_so_the_queue_cannot_overflow():
@@ -166,7 +166,25 @@ def test_every_figure_table_and_reference_of_the_report_is_in_the_tex():
     assert TEX.count(r"\includegraphics") == len(report.FIGURE_ORDER)
     assert len(re.findall(r"\\label\{tab:", TEX)) == len(report.TABLE_ORDER)
     assert len(re.findall(r"\\bibitem\{", TEX)) == len(report.REFERENCES)
-    assert r"\includepdf[pages=-,fitpaper=true]{DAS732_A1_Report.pdf}" in TEX
+    assert r"\includepdf[pages=-,fitpaper=true]{\AonePDF}" in TEX
+    assert r"\IfFileExists{DAS732_A1_Report.pdf}" in TEX and "../../DAS732_A1_Report.pdf" in TEX
+
+
+def test_pending_floats_are_flushed_before_the_a1_pages():
+    """Compiling showed that without \\clearpage the last figures and tables came out after A1."""
+    before = TEX.split(r"\includepdf")[0].rstrip().splitlines()
+    assert r"\clearpage" in before[-3:]  # right before the A1 pages (a path definition may follow)
+
+
+def test_images_are_found_in_the_zip_and_in_a_repository_clone():
+    """A figure file name has no folder in it; \\graphicspath tries images/ (zip) and ../../images/
+    (repository), so the .tex shows its pictures in both places."""
+    assert r"\graphicspath{{images/}{../../images/}}" in TEX
+    names = re.findall(r"\\includegraphics\[[^\]]*\]\{([^}]+)\}", TEX)
+    assert len(names) == len(report.FIGURE_ORDER)
+    for name in names:
+        assert "/" not in name
+        assert (config.ROOT / "images" / name).exists(), name
 
 
 def test_figures_are_numbered_by_source_order_like_the_markdown():
