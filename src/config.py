@@ -545,3 +545,21 @@ PLAN_HYPOTHESES_ITER2 = {
         "shock (A3_PLAN.md 6.5)."
     ),
 }
+
+# --- Report (src/report.py) ---------------------------------------------------------------
+# Authors (name, roll number, modules led), in the order of the A1 cover page (copied from
+# DAS732_A1_Report.pdf, page 1). Which member led which A3 module is for the team to fill in;
+# the TODO(team) marker makes src/package.py refuse to call the package final until it is
+# replaced. The A3_PLAN.md section 9 split is: A data handling, feedback loop and forecast;
+# B statistics, clustering and maps; C supervised models, diagram, report, slides and video.
+TEAM = [
+    ("Ravi Abhinav", "BT2024239", "TODO(team) modules led"),
+    ("N Munjikesh", "BT2024247", "TODO(team) modules led"),
+    ("Rendla Venkata Pranav", "BT2024221", "TODO(team) modules led"),
+]
+# Facts quoted from the A1 report (DAS732_A1_Report.pdf: "Dataset and Preprocessing", p. 4, and
+# Section A, p. 7). They describe A1's own results, so they cannot be read from results/.
+A1_COMPLETE_CASE_PANELS = (63, 165, 51)  # countries: energy 1990-2022, GDP 2018, mix 2000-2022
+A1_FOSSIL_SHARE_PCT = (86.9, 81.8)  # global fossil share of primary energy in 1990 and 2022
+A1_FOSSIL_YEARS = (1990, 2022)
+A1_SUPPLY_GROWTH_PCT = 76  # growth of global primary energy supply over the same years

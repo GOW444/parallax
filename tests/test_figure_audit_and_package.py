@@ -96,6 +96,14 @@ def test_package_is_ready_when_nothing_is_missing(tmp_path):
     assert (tmp_path / "submission/video/demo.mp4").exists()
 
 
+def test_package_flags_a_placeholder_inside_the_report_docx(tmp_path):
+    root = _project(tmp_path, with_video=True)
+    with zipfile.ZipFile(root / "report/A3_report.docx", "w") as z:  # a real (zipped) docx
+        z.writestr("word/document.xml", "<w:t>TODO(team) name</w:t>")
+    manifest = package.build(root)
+    assert any("A3_report.docx" in p and "TODO(team)" in p for p in manifest["problems"])
+
+
 def test_package_flags_a_report_older_than_the_results(tmp_path):
     root = _project(tmp_path, with_video=True)
     old = time.time() - 3600

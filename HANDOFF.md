@@ -1,11 +1,12 @@
 # Hand-off: what the team still has to do
 
-**Deadline: Sun Nov 29, 2026, 11:59 pm IST (hard, no late submissions).** The Nov 27 soft
-deadline has passed, so do these in order and submit early on Nov 29. **Every member must
-attend the viva (week of Nov 30); anyone absent gets 0 for A3.**
+**Deadline: Sun Nov 29, 2026, 11:59 pm IST (hard, no late submissions).** Submit as early as you
+can. **Every member must attend the viva (week of Nov 30); anyone absent gets 0 for A3.**
 
-The analysis, notebook, tests and audits are finished. What is left is the report, the video
-and the submission itself.
+The analysis, notebook, tests and audits are finished. The report exists in two forms, both
+generated from `results/` by the same code: a **two-column IEEE-style LaTeX report** (the one to
+submit) and a Word copy. What is left is compiling the LaTeX once, the references check, the AI
+note, the video and the submission itself.
 
 ## 0. Check the repo is green (2 min)
 
@@ -15,37 +16,71 @@ pytest -q && ruff check src tests && python -m src.number_audit && python -m src
 
 All four must pass. `python -m src.package` lists exactly what is still missing.
 
-## 1. Regenerate the report and slides (5 min) — **do this first**
+## 1. Compile the IEEE report (10 min) — nobody has compiled it yet
 
-Results changed after the report and slides were generated (RF v2 gained the plan's
-energy-per-GDP feature, so its numbers moved slightly; the workflow diagram lost its
-self-loops; new audit files exist). Both files are generated, so just rebuild them:
+The agent had no TeX compiler, so `report/latex/A3_report.tex` is **checked statically only**
+(braces, environments, labels, citations, characters; `tests/test_export_latex.py`) and has
+never been through pdfLaTeX. Do this first, so any compile error is found early.
+
+**Overleaf (easiest; IEEEtran and pdfpages are built in):** New Project → Upload Project →
+`report/A3_report_overleaf.zip`. Main file `A3_report.tex`, compiler pdfLaTeX. It compiles twice
+automatically. Download the PDF.
+
+**Local TeX Live / MiKTeX:**
 
 ```bash
-python -m src.report && python -m src.export_docx && python -m src.slides
+python -m src.report && python -m src.export_latex     # rebuilds report/latex/ and the zip
+cd report/latex && pdflatex A3_report.tex && pdflatex A3_report.tex
 ```
 
-Then re-read these places, because they describe things that changed:
-- report §3 and Figure 1 (the workflow diagram, now with no self-loops in either panel);
-- report §7.5 and slide 14 (RF v2: feature list now includes energy per GDP; numbers
-  moved slightly; the conclusion "no gain" is unchanged, see `results/iter2_rf_sensitivity.json`);
-- `src/report.py` near line 376 and `report/viva_qa.md`: any sentence that lists the RF v2
-  features by hand.
+Save the result as `report/A3_report.pdf` (the packager looks for that path). **The A1 report
+is appended by the `.tex` itself** (pdfpages, Appendix B, last pages): no manual merge.
 
-## 2. Names and contributions (10 min)
+If it does not compile, send me the first error in the log (the line starting with `!`).
 
-- Slide 17 and `README.md` still say `TODO(team)`: one line per member (name, roll number,
+What to look at in the PDF:
+- the title block shows the three authors (copied from the A1 cover page) and two columns;
+- the abstract, index terms and roman-numbered sections are there;
+- figures: 21 span both columns, 11 sit in one column; check none is illegible, and that no
+  float page is mostly empty (the report has 34 two-column floats, so a few float pages are
+  expected);
+- every `Fig.`/`Table`/section cross-reference shows a number, never `??` (if one does, run
+  pdfLaTeX a second time);
+- the red **TODO(team)** markers (see section 2) are gone before you submit;
+- page count: a rough area estimate gives about 22–28 pages for the A3 part (not measured; 32
+  figures at two-column width take about 13 pages' worth of space). The A1 report adds its own
+  33 pages at the end.
+
+## 2. Placeholders to fill (10 min), then rebuild
+
+- **Authors** are already in `TEAM` in `src/config.py` (Ravi Abhinav BT2024239, N Munjikesh
+  BT2024247, Rendla Venkata Pranav BT2024221, in the order of the A1 cover). If the A3 team
+  differs from A1, change `TEAM`. The "modules led" column is `TODO(team)`: it shows in the Word
+  copy only; the IEEE author block does not use it.
+- **AI-usage note:** replace the `TODO(team)` text at the end of `src/report.py` (search for
+  `AI usage and contributions`): say what each member reviewed and verified, and link the signed
+  per-member declarations if the course requires them (A1 had them; the A3 brief does not
+  mention them, so check with the instructor).
+- **Slide 17 and `README.md`** still say `TODO(team)`: one line per member (name, roll number,
   modules owned, part spoken in the video). The slide text is in `src/slides.py`.
 - `video/script.md` uses speakers A, B and C; replace them with names. Every member speaks.
+- Then rebuild: `python -m src.report && python -m src.export_latex && python -m src.slides`
+  (add `&& python -m src.export_docx` if you also want the Word copy).
 
-## 3. Report: A1 appendix, language, rubric (≈1 h)
+**Freeze rule:** the `.tex` is generated. Do not edit it by hand and then rebuild: the rebuild
+overwrites it. Change content in `src/report.py` and layout in `src/export_latex.py`; if you
+must hand-edit the `.tex` at the last minute, never run `export_latex` again afterwards.
 
-1. Open `report/A3_report.docx` in Word and read it once through for language and grammar
-   (STEPS 178). Check each figure has a number, a caption and a "why this chart" sentence.
-2. Check it against `CLAUDE.md` section 5 (STEPS 179). `results/submission_checklist.md`
-   records which items are already verified on the current draft.
-3. Export to PDF from Word, then append `DAS732_A1_Report.pdf` as **Appendix A** and save the
-   result as `report/A3_report.pdf` (the A1 report is required but not assessed).
+## 3. References and facts (≈30 min)
+
+**Check the 23 references against their sources** (year, journal, volume, pages). The agent wrote
+the ones that were not in the old draft from memory: Breusch & Pagan 1979; MacKinnon & White
+1985; Kruskal & Wallis 1952; Mann & Whitney 1947; Lloyd 1982; Dempster, Laird & Rubin 1977;
+Rousseeuw 1987; Hubert & Arabie 1985; Holt 2004; Hyndman & Athanasopoulos 2021. Also confirm the
+A1 facts quoted in sections I and IV (`A1_*` in `src/config.py`) and the A1 section and figure
+names in the first table (only the section names and the title of A1 Figure 5 were confirmed).
+Then check the report against `CLAUDE.md` section 5 (STEPS 179); `results/submission_checklist.md`
+records what is verified.
 
 ## 4. Video (6–8 min) (≈1.5 h)
 
@@ -61,7 +96,8 @@ Then re-read these places, because they describe things that changed:
 python -m src.package     # must exit 0; builds submission/ and submission.zip
 ```
 
-Submit before the deadline, and keep the zip.
+It also fails while `TODO(team)` is still in the `.tex`, the Word copy, the README or the slides,
+or while `report/A3_report.pdf` is missing. Submit before the deadline, and keep the zip.
 
 ## 6. Viva prep: what to be ready to explain
 
@@ -80,11 +116,15 @@ easy to be caught out on:
 - **Five folds are too few** to test RF v1 against v2 formally; the report calls the
   comparison descriptive.
 - **Producers are not significantly dirtier** (contradicts the plan's expectation) and
-  **trend methods do not all beat the naive forecast**: results in
-  `results/iter2_hypothesis_check.csv`.
+  **trend methods do not all beat the naive forecast**: both are in the table of rejected plan
+  hypotheses (`results/iter1_hypothesis_check.csv`, `results/iter2_hypothesis_check.csv`).
+- **"Significant" is used in two senses.** The brief says the feedback loop needs a
+  "significant transformation"; the report calls that *substantial* and keeps "statistically
+  significant" for tests with a p-value.
 
 ## Not done by the agent (needs a person)
 
-Video recording, names and contributions, language pass of report and slides, the A1
-appendix merge, Word's PDF export, and the submission itself. Nothing was committed or
-pushed: review `git status` and commit when you are satisfied.
+Compiling the LaTeX (never done), the AI-usage note, the references check, names in the slides and
+README, the video, the PDF export and the submission itself. Today's changes (report generator,
+both exporters, tests, docs, regenerated report and slides) are in the working tree and are not
+committed: review `git status` and commit when you are satisfied.

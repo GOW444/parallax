@@ -978,3 +978,74 @@ they still show the old RF v2 numbers and the old diagram (commands in `HANDOFF.
 - **Still not done by design:** the report and slides were not regenerated (they predate the RF
   v2 and diagram changes), and REVIEW #17 (report part), #18, #19 and #20 stay open. See
   `HANDOFF.md`.
+
+
+## Report restructure and regeneration · Nov 29, 2026
+
+Not a numbered REVIEW (#17 report part, #18, #19 and #20 stay open: they need the language
+pass, the Word check and the video). This entry records what was changed in the report
+generator and how it was checked.
+
+- **Why.** A blueprint for the report (content, figure catalogue, inference register, sentence
+  and page rules) was agreed first. Against it the draft had: stale RF v2 numbers, six
+  references that were never cited (and ten methods with no reference), no cover, contents,
+  page numbers or executive summary, a thin dataset section, inferences placed away from their
+  figures, ASCII `->` and `+/-` in the Word text, and no synthesis tables.
+- **Changed.** `src/report.py` (order, new sections and tables, citation numbering, figure and
+  table numbering from `FIGURE_ORDER` and `TABLE_ORDER`), `src/export_docx.py` (cover, contents
+  field, header with page number, shaded inference boxes, figure height cap, keep-with-next,
+  symbols), `src/package.py` (also flags `TODO(team)` inside the report docx),
+  `src/config.py` (`TEAM`, `A1_*` facts quoted from the A1 report). Figures 3–9 were re-ordered
+  and Figures 1 and 2 swapped so that each inference follows its own figures; no new figures.
+  Inference statements are only split into a claim and bullets at sentence ends (a test checks
+  that every number is unchanged), so the number audit still covers every number shown.
+- **Checked.** 162 tests pass (19 new: `tests/test_report_structure.py` and one packager test);
+  `ruff check` and `ruff format` are clean; `python -m src.number_audit` finds 0 untraced and
+  `python -m src.figure_audit` passes 32 of 32. The report builds with 32 figures placed in the
+  planned order, each mentioned before it appears, 15 tables numbered without gaps, and 23
+  references that are all cited and all listed. The docx has no `->`, `+/-` or `>=` left. Slides
+  were regenerated (slide 14 now shows MAE 166 -> 171, better in 1 of 5 folds).
+- **Not verified, needs a person.** (1) No page was rendered (no Word or LibreOffice here); the
+  page count is an estimate of about 37 for the A3 part, and caption or table splits are
+  unchecked. (2) The docx has not been opened in Word; it asks to update fields on opening,
+  which fills the contents page. (3) The ten references that were not in the old draft were
+  written from memory and must be checked against their sources. (4) The A1 section and figure
+  names in Table 1 and the A1 numbers in `config.py` come from the A1 PDF text; only the
+  section names and the title of A1 Figure 5 were confirmed. (5) Names, roll numbers and the
+  AI-usage note are placeholders (`TODO(team)`).
+- **Deviations from the blueprint (none changes a result).** The executive summary is about 205
+  words, not 180. The decision table in section 4 is folded into the existing step list
+  (`results/data_notes.md`) plus a funnel table. Headline-first captions and the per-section
+  Question / Data / Headline strips were not done; each figure still has its lead-in sentence,
+  caption, "Why this chart" and the inference box with the numbers.
+
+
+## Two-column IEEE LaTeX report · Nov 29, 2026
+
+The team asked for the report as a two-column IEEE-style LaTeX document instead of Word, with
+the author names copied from the A1 report.
+
+- **Built.** `src/export_latex.py` converts the generated markdown (so every number is still
+  read from `results/`) into `report/latex/A3_report.tex`: `IEEEtran` conference class on A4,
+  abstract and index terms, roman-numbered sections, 32 figures and 15 tables as floats (21
+  figures and 13 tables span both columns), numbered citations with a `thebibliography`
+  list, cross-references (`\ref`, `\cite`) instead of typed numbers, inference boxes as shaded
+  blocks, and the A1 report appended as the last pages with pdfpages. It also stages `images/`
+  and the A1 PDF next to the `.tex` and writes `report/A3_report_overleaf.zip`. Authors (name and
+  roll number) come from `TEAM` in `config.py`, copied from the A1 cover page; the A3 "modules
+  led" column stays a `TODO(team)` because the A1 page does not say who led which A3 module.
+- **Checked.** `check_tex` (run on every export; the export refuses to write a file that fails)
+  looks for unbalanced braces, mismatched environments, duplicate or missing labels, citations
+  without an entry or entries never cited, characters LaTeX cannot read, an odd number of `$`,
+  leftover markdown, and a `[` after `\item` or a line break. `tests/test_export_latex.py` adds
+  24 tests (conversion rules, the A1 "Figure 5:" case that must not become a link, float
+  choice, a check that every number of the markdown body is still in the LaTeX body, and a full
+  build of the real report). Two problems were found by reading the output and fixed before
+  this entry: floats were `[!t]` only, which with about 33 two-column floats would stop
+  pdfLaTeX with "Too many unprocessed floats" (now `[!tp]` and `[!tbp]`), and a leading `[`
+  could be read as an optional argument.
+- **Not verified, needs a person.** **The `.tex` has never been compiled**: no TeX compiler was
+  available where it was generated, so pdfLaTeX errors are possible that the static check cannot
+  see. Float placement, the page count (a rough estimate is 22–28 pages for the A3 part), figure
+  legibility at one-column width (checked by eye for two figures only) and the look of the
+  title block are unchecked. See `HANDOFF.md`, section 1.

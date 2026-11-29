@@ -17,6 +17,7 @@ INCLUDE = [
     ("report/A3_report.docx", "report"),
     ("report/A3_report.pdf", "report"),
     ("report/A3_report.md", "report"),
+    ("report/latex/A3_report.tex", "report/latex"),
     ("report/workflow.png", "report"),
     ("images", "images"),
     ("notebooks/A3_workflow.ipynb", "notebooks"),
@@ -40,8 +41,16 @@ def find_problems(root: Path) -> list[str]:
     if not any(p.suffix.lower() in VIDEO_SUFFIXES for p in (root / "video").glob("*")):
         problems.append("video: no recording found in video/ (mp4, mov, mkv, webm or avi)")
     if not (root / "report" / "A3_report.pdf").exists():
-        problems.append("report: report/A3_report.pdf (with the A1 report appended) is missing")
-    for name in ("README.md", "video/A3_slides.pptx"):
+        problems.append(
+            "report: report/A3_report.pdf is missing (compile report/latex/A3_report.tex; "
+            "the .tex appends the A1 report itself)"
+        )
+    for name in (
+        "README.md",
+        "video/A3_slides.pptx",
+        "report/A3_report.docx",
+        "report/latex/A3_report.tex",
+    ):
         path = root / name
         if path.exists() and b"TODO(team)" in _text_bytes(path):
             problems.append(f"{name}: still contains TODO(team) (member names / contributions)")
@@ -50,13 +59,18 @@ def find_problems(root: Path) -> list[str]:
 
 
 def _text_bytes(path: Path) -> bytes:
-    """README text, or the concatenated slide XML of a pptx (a zip)."""
-    if path.suffix != ".pptx":
+    """README text, or the text XML of a pptx / docx (both are zips)."""
+    if path.suffix not in (".pptx", ".docx"):
         return path.read_bytes()
     try:
         with zipfile.ZipFile(path) as z:
-            return b"".join(z.read(n) for n in z.namelist() if n.startswith("ppt/slides/slide"))
-    except zipfile.BadZipFile:  # not a real deck: search the raw bytes instead
+            wanted = (
+                (lambda n: n.startswith("ppt/slides/slide"))
+                if path.suffix == ".pptx"
+                else (lambda n: n == "word/document.xml")
+            )
+            return b"".join(z.read(n) for n in z.namelist() if wanted(n))
+    except zipfile.BadZipFile:  # not a real file: search the raw bytes instead
         return path.read_bytes()
 
 
@@ -69,6 +83,10 @@ def _stale(root: Path) -> list[str]:
     out = []
     for name, command in (
         ("report/A3_report.docx", "python -m src.report && python -m src.export_docx"),
+        (
+            "report/latex/A3_report.tex",
+            "python -m src.report && python -m src.export_latex",
+        ),
         ("video/A3_slides.pptx", "python -m src.slides"),
     ):
         path = root / name
