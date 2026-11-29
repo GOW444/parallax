@@ -97,7 +97,13 @@ def test_every_figure_spans_both_columns_unless_listed_as_single_column(monkeypa
     assert r"\begin{figure}" not in TEX
     monkeypatch.setattr(xl, "SINGLE_COLUMN_FIGURES", frozenset({"iter1_distributions.png"}))
     assert xl.figure_block(3, "iter1_distributions.png", "c")[0].startswith(r"\begin{figure}[")
-    assert r"width=\columnwidth]" in "".join(xl.figure_block(3, "iter1_distributions.png", "c"))
+    assert r"width=\columnwidth," in "".join(xl.figure_block(3, "iter1_distributions.png", "c"))
+
+
+def test_tall_figures_are_capped_but_the_workflow_diagram_is_not():
+    """The height cap keeps the PDF under 60 pages; the graded diagram keeps its full size."""
+    assert "height=" + xl.MAX_HEIGHT in "".join(xl.figure_block(3, "iter1_distributions.png", "c"))
+    assert "height=" not in "".join(xl.figure_block(2, "workflow.png", "c"))
 
 
 def test_floats_may_use_float_pages_so_the_queue_cannot_overflow():

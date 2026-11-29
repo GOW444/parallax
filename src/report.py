@@ -26,23 +26,30 @@ REPORT_MD = REPORT_DIR / "A3_report.md"
 IMAGE_PREFIX = "../images/"
 
 # Figures in the order they appear. Numbers come from this list.
+# Six figures stay in images/ but not in the report body, to keep the PDF under 60 pages: each
+# repeats a table or another figure (correlations, both importance bars, the iteration 1 k scan,
+# the loop table, the silhouette bars). Appendix A still lists them.
+APPENDIX_ONLY_FIGURES = [
+    "iter1_corr_pearson_vs_spearman.png",
+    "iter1_kmeans_k_selection.png",
+    "iter1_rf_importance.png",
+    "loop_before_after_table.png",
+    "iter2_vs_iter1_silhouette.png",
+    "iter2_rf_importance.png",
+]
 FIGURE_ORDER = [
     "iter1_missingness_heatmap.png",
     "workflow.png",
     "iter1_distributions.png",
     "iter1_gdp_vs_energy_linear.png",
-    "iter1_corr_pearson_vs_spearman.png",
     "iter1_ols_residuals.png",
     "iter1_global_mix_area.png",
     "iter1_lowcarbon_choropleth_2018.png",
     "iter1_change_2000_2018.png",
-    "iter1_kmeans_k_selection.png",
     "iter1_kmeans_pca.png",
     "iter1_kmeans_map.png",
     "iter1_rf_pred_vs_actual.png",
-    "iter1_rf_importance.png",
     "iter1_rf_residual_map.png",
-    "loop_before_after_table.png",
     "loop_skew_before_after.png",
     "loop_clr_before_after.png",
     "iter2_decoupling_quadrant.png",
@@ -50,13 +57,11 @@ FIGURE_ORDER = [
     "iter2_slope_lowcarbon_by_income.png",
     "iter2_loglog_gdp_energy.png",
     "iter2_k_selection.png",
-    "iter2_vs_iter1_silhouette.png",
     "iter2_archetype_profiles.png",
     "iter2_archetype_map.png",
     "iter2_archetype_small_multiples.png",
     "iter2_producers_carbon.png",
     "iter2_rf_improvement.png",
-    "iter2_rf_importance.png",
     "iter2_shap_summary.png",
     "iter2_forecast_vs_actual.png",
 ]
@@ -498,10 +503,15 @@ def build() -> str:
 
     if has_forecast:
         mean_mae = fm.groupby("method")["mae"].mean()
-        beat = [lab for m, lab in FORECAST_LABELS.items() if mean_mae[m] < mean_mae["naive"]]
-        lost = [lab for m, lab in FORECAST_LABELS.items() if mean_mae[m] >= mean_mae["naive"]]
+        per_group = fm.pivot(index="group", columns="method", values="mae")
+        wins = {m: int((per_group[m] < per_group["naive"]).sum()) for m in FORECAST_LABELS}
+        best = min(FORECAST_LABELS, key=lambda m: mean_mae[m])
+        n_groups = len(per_group)
+        wins_text = ", ".join(
+            f"{FORECAST_LABELS[m]} in {wins[m]}" for m in sorted(wins, key=lambda m: -wins[m])
+        )
     else:
-        mean_mae, beat, lost = None, [], []
+        mean_mae, wins, best, n_groups, wins_text = None, {}, None, 0, ""
 
     s = []
     add = s.append
@@ -553,12 +563,13 @@ def build() -> str:
     )
     if has_forecast:
         add(
-            f"- On {last_test_year[0]}–{last_test_year[1]}, {_join(beat)} beat a naive "
-            f"last-value forecast; {_join(lost)} did not.\n"
+            f"- On {last_test_year[0]}–{last_test_year[1]}, {FORECAST_LABELS[best]} had the "
+            f"lowest mean error ({mean_mae[best]:.2f} vs {mean_mae['naive']:.2f} pp for the naive "
+            "last value), but three test years show no reliable advantage.\n"
         )
     add(
-        f"**Limits.** GDP ends in {config.GDP_LAST_YEAR}, the forecast has three test years, and "
-        "all results are associations, not causal effects.\n"
+        f"**Limits.** GDP ends in {config.GDP_LAST_YEAR}, and all results are associations, "
+        "not causal effects.\n"
     )
 
     # ------------------------------------------------------------------ 1
@@ -867,8 +878,7 @@ def build() -> str:
     add(
         f"{F('iter1_distributions')} shows how four variables are distributed across countries "
         f"in 2018, on raw scales. {F('iter1_gdp_vs_energy_linear')} plots GDP against energy "
-        f"use per person and {F('iter1_corr_pearson_vs_spearman')} compares two correlation "
-        f"measures for seven key variables. GDP and energy per person are strongly associated "
+        f"use per person. GDP and energy per person are strongly associated "
         f"(Pearson r = {corr['pearson_r']:.2f}, Spearman ρ = {corr['spearman_rho']:.2f}, "
         f"n = {corr['n']}). The gap between the two coefficients is a first sign that a few "
         f"extreme countries drive the linear measure, so we fit an ordinary least squares "
@@ -877,7 +887,6 @@ def build() -> str:
     for f in [
         "iter1_distributions.png",
         "iter1_gdp_vs_energy_linear.png",
-        "iter1_corr_pearson_vs_spearman.png",
         "iter1_ols_residuals.png",
     ]:
         add(fig.place(f))
@@ -906,11 +915,11 @@ def build() -> str:
         f"k = {km1['k']} and a mean silhouette of {km1['silhouette']:.2f}, which Kaufman and "
         f"Rousseeuw {cite('kaufman')} call {km1['silhouette_band']} structure. The clusters "
         "largely re-label each country's dominant source (adjusted Rand index "
-        f"ARI = {km1['ari_vs_dominant_source']:.2f}). {F('iter1_kmeans_k_selection')} shows "
-        f"how k was chosen, {F('iter1_kmeans_pca')} projects the countries onto two principal "
+        f"ARI = {km1['ari_vs_dominant_source']:.2f}). {F('iter1_kmeans_pca')} projects the "
+        f"countries onto two principal "
         f"components and {F('iter1_kmeans_map')} maps the clusters.\n"
     )
-    for f in ["iter1_kmeans_k_selection.png", "iter1_kmeans_pca.png", "iter1_kmeans_map.png"]:
+    for f in ["iter1_kmeans_pca.png", "iter1_kmeans_map.png"]:
         add(fig.place(f))
     add(_inference_block(inf, "I1-2"))
     add("### 5.4 [Supervised] Random Forest for grid carbon intensity\n")
@@ -922,13 +931,12 @@ def build() -> str:
         "`models.assert_no_leakage` checks every feature name before each fit. Result: "
         f"R² {rf1['r2_mean']:.2f} ± {rf1['r2_sd']:.2f} and MAE {rf1['mae_mean']:.0f} gCO2/kWh, "
         f"against {rf1['baseline_mae_mean']:.0f} for a mean predictor. "
-        f"{F('iter1_rf_pred_vs_actual')} compares predictions with actual values, "
-        f"{F('iter1_rf_importance')} ranks the features and {F('iter1_rf_residual_map')} maps "
+        f"{F('iter1_rf_pred_vs_actual')} compares predictions with actual values and "
+        f"{F('iter1_rf_residual_map')} maps "
         "the errors.\n"
     )
     for f in [
         "iter1_rf_pred_vs_actual.png",
-        "iter1_rf_importance.png",
         "iter1_rf_residual_map.png",
     ]:
         add(fig.place(f))
@@ -976,13 +984,12 @@ def build() -> str:
         "future.\n"
     )
     add(
-        f"{F('loop_before_after_table')} lists what changed, {F('loop_skew_before_after')} "
+        f"{_tref('compare')} lists what changed; {F('loop_skew_before_after')} "
         f"shows the effect of log1p on skew ({_tref('skew')}) and "
         f"{F('loop_clr_before_after')} shows the effect of the CLR on the geometry of the "
         "mix.\n"
     )
     for f in [
-        "loop_before_after_table.png",
         "loop_skew_before_after.png",
         "loop_clr_before_after.png",
     ]:
@@ -1044,10 +1051,12 @@ def build() -> str:
         f"afterwards. K-means {cite('lloyd')} and a diagonal-covariance Gaussian mixture "
         f"{cite('em')} are compared for k = 3..7 by a rule fixed in advance "
         f"({config.ARCHETYPE_METHOD_RULE}); K-means with k = {stab['k']} is chosen. "
-        "Archetype names follow a rule too: the largest positive CLR source plus the "
-        f"direction of the archetype's Mann–Kendall trend ({_tref('archetypes')}). "
-        f"{F('iter2_k_selection')} shows the model selection and "
-        f"{F('iter2_vs_iter1_silhouette')} compares the separation with iteration 1. "
+        "Archetype names follow a rule too: the source with the largest positive CLR "
+        "centroid, plus the direction of the archetype's Mann–Kendall trend "
+        f"({_tref('archetypes')}). The source word names the source that is most "
+        "over-represented relative to the average country, not necessarily the largest "
+        "share in every member: a 'Gas grids' country can still generate mostly from coal. "
+        f"{F('iter2_k_selection')} shows the model selection. "
         f"{F('iter2_archetype_profiles')} profiles each archetype, {F('iter2_archetype_map')} "
         f"maps them and {F('iter2_archetype_small_multiples')} shows each group's path.\n"
     )
@@ -1070,11 +1079,17 @@ def build() -> str:
         "Sen slope (pp/yr)",
         "Largest members",
     ]
-    add(_tcap("archetypes", "The archetypes."))
+    add(
+        _tcap(
+            "archetypes",
+            "The archetypes. Counts include small states assigned after the fit; the "
+            "profile heatmap counts only the countries in the fit. Names follow the CLR rule "
+            "above (most over-represented source), not each member's largest source.",
+        )
+    )
     add(_table(nm))
     for f in [
         "iter2_k_selection.png",
-        "iter2_vs_iter1_silhouette.png",
         "iter2_archetype_profiles.png",
         "iter2_archetype_map.png",
         "iter2_archetype_small_multiples.png",
@@ -1100,12 +1115,11 @@ def build() -> str:
         "change a Random Forest (trees split on ranks), so any change comes from the new "
         "features, not from rescaling. Importance is read two ways: held-out permutation "
         f"importance and SHAP values {cite('shap')} from a forest refitted on all rows (for "
-        f"explanation only). {F('iter2_rf_improvement')} compares the models, "
-        f"{F('iter2_rf_importance')} ranks the features and {F('iter2_shap_summary')} shows the "
+        f"explanation only). {F('iter2_rf_improvement')} compares the models and "
+        f"{F('iter2_shap_summary')} shows the "
         "direction of each feature's effect.\n"
     )
     add(fig.place("iter2_rf_improvement.png"))
-    add(fig.place("iter2_rf_importance.png"))
     add(fig.place("iter2_shap_summary.png"))
     add(_inference_block(inf, "I2-5"))
     if has_forecast:
@@ -1146,10 +1160,11 @@ def build() -> str:
         f"loop (I1-4, I2-5), and fossil producers are not significantly dirtier (I2-4, "
         f"p = {prod['p']:.2f}). What sets a grid's carbon intensity is its mix, which reflects "
         "resources and policy choices that income does not capture.\n\n"
-        "*How are countries moving?* Along a few broad paths (I2-3): coal-based grids "
-        "(including China, the United States and Germany) gained low-carbon share fastest; a "
-        "group of hydro-based grids lost share as demand grew faster than hydro capacity; "
-        "gas- and hydro-based grids were mostly flat. The flat global trend in iteration 1 "
+        "*How are countries moving?* Along a few broad paths (I2-3): the coal-enriched "
+        "archetype (it includes China, the United States and Germany, whose largest sources "
+        "differ) gained low-carbon share fastest; one hydro-enriched archetype lost share, "
+        "and about half of its members generate mostly from oil, so this dataset cannot say "
+        "why; the gas- and hydro-enriched rest were mostly flat. The flat global trend in iteration 1 "
         "(I1-3) hides these opposing movements, which is what the feedback loop was built "
         "to reveal.\n"
     )
@@ -1204,9 +1219,12 @@ def build() -> str:
     }
     if has_forecast:
         key_numbers["I2-6"] = (
-            _upper_first(f"{_join(beat)} beat the naive last value; {_join(lost)} did not"),
-            f"mean MAE: damped Holt {mean_mae['holt_damped']:.2f} pp, naive "
-            f"{mean_mae['naive']:.2f} pp; generation in 2020 "
+            _upper_first(
+                f"{FORECAST_LABELS[best]} has the lowest mean error, but no method beats the "
+                "naive last value reliably over three test years"
+            ),
+            f"mean MAE {mean_mae[best]:.2f} vs naive {mean_mae['naive']:.2f} pp; groups beaten: "
+            f"{wins_text} of {n_groups}; generation in 2020 "
             f"{covid['balanced_panel_generation_change_2020_pct']:+.1f}%",
         )
     register = []
@@ -1313,6 +1331,9 @@ def build() -> str:
     add(
         "- All results are associations between countries or over time; none is causal.\n"
         "- Country-level patterns say nothing about households or regions inside a country.\n"
+        "- Space enters only through maps and the small-state flag: no test of spatial "
+        "dependence was run, so neighbouring countries are treated as independent and no "
+        "regional claim is made beyond what the maps show.\n"
         f"- The archetypes partition a continuum (silhouette {stab['silhouette']:.2f}); they "
         "are descriptive labels, not natural types.\n"
     )
@@ -1359,11 +1380,17 @@ def build() -> str:
         f"supports; {_tref('glossary')} defines the technical terms.\n"
     )
     image_rows = []
-    for filename in fig.order:
-        n = fig.numbers[filename]
+    for filename in fig.order + [f for f in APPENDIX_ONLY_FIGURES if f in set(reg["filename"])]:
+        n = fig.numbers.get(filename, "images/ only")
         inference_id = reg.set_index("filename").loc[filename, "inference_id"]
         image_rows.append((n, filename, inference_id if isinstance(inference_id, str) else "–"))
-    add(_tcap("images", "Figure index."))
+    add(
+        _tcap(
+            "images",
+            "Figure index. Rows marked 'images/ only' are figures in the images folder that the "
+            "report body does not repeat (their content is in a table or another figure).",
+        )
+    )
     add(_table(pd.DataFrame(image_rows, columns=["Figure", "File in images/", "Inference"])))
     add(_tcap("glossary", "Glossary."))
     add(_table(pd.DataFrame(GLOSSARY, columns=["Term", "Meaning"])))
@@ -1382,7 +1409,7 @@ def build() -> str:
         "A3.\n"
     )
 
-    unplaced = sorted(set(reg["filename"]) - set(fig.placed))
+    unplaced = sorted(set(reg["filename"]) - set(fig.placed) - set(APPENDIX_ONLY_FIGURES))
     if unplaced:
         add(f"\n<!-- figures registered but not placed: {', '.join(unplaced)} -->\n")
     return "\n".join(s)

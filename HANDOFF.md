@@ -18,12 +18,14 @@ All four must pass. `python -m src.package` lists exactly what is still missing.
 
 ## 1. The IEEE report is compiled: `report/A3_report.pdf` (Nov 29)
 
-`report/A3_report.pdf` (11.0 MB, 62 pages) was compiled from `report/latex/A3_report.tex` with
-Tectonic 0.17.0 (an XeTeX-based engine). It has the 29-page A3 report (its last page is the
+`report/A3_report.pdf` (9.9 MB, 58 pages) was compiled from `report/latex/A3_report.tex` with
+Tectonic 0.17.0 (an XeTeX-based engine). It has the 25-page A3 report (its last page is the
 "Appendix B · A1 report" divider) followed by the 33-page A1 report, appended by the `.tex` itself
-with pdfpages: no manual merge. Since the figure pass of Nov 29 every figure spans both columns,
-which is why the report grew from 23 pages. I rendered pages to images and looked at them: two
-columns, three authors, abstract, shaded inference boxes, all 32 figures and 15 tables inside the
+with pdfpages: no manual merge. Every figure spans both columns, tall figures are capped at 40% of
+the text height (the workflow diagram is not), and six figures that repeat a table or another
+figure are kept in `images/` but not printed (`APPENDIX_ONLY_FIGURES` in `src/report.py`; Appendix
+A lists them). That keeps the PDF under 60 pages. I rendered pages to images and looked at them:
+two columns, three authors, abstract, shaded inference boxes, 26 figures and 15 tables inside the
 A3 part, no `??` references, no LaTeX errors.
 
 Compiling it found two real bugs, both fixed in `src/export_latex.py`: floats still waiting for a
@@ -55,9 +57,10 @@ compile with pdfLaTeX, and save the result as `report/A3_report.pdf`.
 `../../images/` and for the A1 PDF in `../../DAS732_A1_Report.pdf` when no copy sits next to it.
 
 What to look at in the PDF before submitting:
-- float pages: the report has 45 two-column floats (all 32 figures and 13 of the 15 tables), so
-  some pages hold only figures; page 26 holds Figure 32 and part of the discussion;
-- the typewriter text in the reproducibility paragraph (page 27) is stretched by justification;
+- float pages: the report has 39 two-column floats (26 figures and 13 of the 15 tables), so some
+  pages hold only figures; page 21 holds the last figure (Fig. 26, the forecast);
+- the typewriter text in the reproducibility paragraph (page 23) is stretched by justification;
+- adding text (for example the AI-usage note) can push the PDF past 58 pages: keep it under 60;
 - the Word copy (`report/A3_report.docx`), the old deck (`video/A3_slides.pptx`) and the three
   speaker decks still embed figures from before the Nov 29 figure pass: the packager reports the
   first two as unstamped until they are rebuilt; the speaker decks have no generator in the repo;

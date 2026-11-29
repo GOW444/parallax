@@ -27,9 +27,9 @@ Dataset: *World Energy Consumption* (Our World in Data), the only data source. T
 - Energy use per person rises with income across countries (elasticity 1.20, 95% CI 1.13–1.27), yet over time 46 of 162 countries cut it while GDP per person grew, mostly outside the Low income tier.
 - Country paths fall into 5 transition archetypes: stable (mean ARI 0.82) but weakly separated (silhouette 0.14), a partition of a continuum.
 - Income, growth and fossil production do not predict grid carbon intensity (cross-validated R² 0.02); fossil producers are not significantly dirtier (p = 0.44).
-- On 2019–2021, damped Holt and ARIMA(1,1,0) beat a naive last-value forecast; linear Holt did not.
+- On 2019–2021, damped Holt had the lowest mean error (2.02 vs 2.47 pp for the naive last value), but three test years show no reliable advantage.
 
-**Limits.** GDP ends in 2018, the forecast has three test years, and all results are associations, not causal effects.
+**Limits.** GDP ends in 2018, and all results are associations, not causal effects.
 
 ## 1. Introduction and research question
 
@@ -169,7 +169,7 @@ Iteration 1 deliberately uses the data as it comes: one year (2018, the last yea
 
 ### 5.1 [Statistics] Levels: how skewed and how related are the variables?
 
-Figure 3 shows how four variables are distributed across countries in 2018, on raw scales. Figure 4 plots GDP against energy use per person and Figure 5 compares two correlation measures for seven key variables. GDP and energy per person are strongly associated (Pearson r = 0.85, Spearman ρ = 0.95, n = 165). The gap between the two coefficients is a first sign that a few extreme countries drive the linear measure, so we fit an ordinary least squares line and read its residuals in Figure 6.
+Figure 3 shows how four variables are distributed across countries in 2018, on raw scales. Figure 4 plots GDP against energy use per person. GDP and energy per person are strongly associated (Pearson r = 0.85, Spearman ρ = 0.95, n = 165). The gap between the two coefficients is a first sign that a few extreme countries drive the linear measure, so we fit an ordinary least squares line and read its residuals in Figure 5.
 
 ![Figure 3](../images/iter1_distributions.png)
 
@@ -179,13 +179,9 @@ Figure 3 shows how four variables are distributed across countries in 2018, on r
 
 **Figure 4.** GDP per person vs primary energy per person in 2018 on linear axes, bubble area = population; top-10 energy users and the 3 most populous countries labelled. *Why this chart:* A scatter is the standard view of a relationship between two quantities; bubble size adds population, so the reader sees that the axes are set by a few small states while most people live in the crowded bottom-left corner.
 
-![Figure 5](../images/iter1_corr_pearson_vs_spearman.png)
+![Figure 5](../images/iter1_ols_residuals.png)
 
-**Figure 5.** Pearson and Spearman correlation matrices of 7 key variables in 2018 (same countries), with cells where the two differ by at least 0.2 outlined. *Why this chart:* Side-by-side annotated heatmaps make the two coefficient matrices directly comparable cell by cell; outlining large gaps points to non-linearity and outliers.
-
-![Figure 6](../images/iter1_ols_residuals.png)
-
-**Figure 6.** Residuals against fitted values for the raw-scale OLS of energy per person on GDP per person (2018), with a LOWESS trend and the 5 largest residuals labelled. *Why this chart:* The residual-vs-fitted plot is the standard regression diagnostic: a funnel shows heteroscedasticity and a curved trend shows non-linearity, both of which a single R-squared hides.
+**Figure 5.** Residuals against fitted values for the raw-scale OLS of energy per person on GDP per person (2018), with a LOWESS trend and the 5 largest residuals labelled. *Why this chart:* The residual-vs-fitted plot is the standard regression diagnostic: a funnel shows heteroscedasticity and a curved trend shows non-linearity, both of which a single R-squared hides.
 
 > **I1-1.** **On raw scales the per-person variables are strongly right-skewed (skewness: Energy per person 2.41, GDP per person 2.38, Electricity per person 4.83).**
 >
@@ -199,19 +195,19 @@ Figure 3 shows how four variables are distributed across countries in 2018, on r
 
 ### 5.2 [Statistics] Change: when and where did the low-carbon share move?
 
-Figure 7 shows world electricity generation by source over 2000-2021, summed over a fixed panel of countries. Figure 8 maps each country's low-carbon share in 2018, and Figure 9 shows how far each country moved between 2000–02 and 2016–18. The global low-carbon share of electricity has no statistically significant monotonic trend over 2000-2021 (Mann–Kendall p = 0.367; Hamed–Rao p = 0.576, which corrects for autocorrelation; Sen's slope +0.09 pp/yr).
+Figure 6 shows world electricity generation by source over 2000-2021, summed over a fixed panel of countries. Figure 7 maps each country's low-carbon share in 2018, and Figure 8 shows how far each country moved between 2000–02 and 2016–18. The global low-carbon share of electricity has no statistically significant monotonic trend over 2000-2021 (Mann–Kendall p = 0.367; Hamed–Rao p = 0.576, which corrects for autocorrelation; Sen's slope +0.09 pp/yr).
 
-![Figure 7](../images/iter1_global_mix_area.png)
+![Figure 6](../images/iter1_global_mix_area.png)
 
-**Figure 7.** World electricity generation by source 2000-2021, summed over a fixed panel of countries, with the fossil/low-carbon boundary and the low-carbon share. *Why this chart:* A stacked area shows both the total and each source's contribution over time, so growth in total demand and the shift between sources are visible in one view.
+**Figure 6.** World electricity generation by source 2000-2021, summed over a fixed panel of countries, with the fossil/low-carbon boundary and the low-carbon share. *Why this chart:* A stacked area shows both the total and each source's contribution over time, so growth in total demand and the shift between sources are visible in one view.
 
-![Figure 8](../images/iter1_lowcarbon_choropleth_2018.png)
+![Figure 7](../images/iter1_lowcarbon_choropleth_2018.png)
 
-**Figure 8.** Share of each country's electricity from nuclear and renewables in 2018, on a fixed 0-100% scale; excluded countries in grey. *Why this chart:* A choropleth shows the spatial pattern of the energy transition (regional clusters such as hydro-rich South America and fossil-based Middle East) that a table or bar chart would hide.
+**Figure 7.** Share of each country's electricity from nuclear and renewables in 2018, on a fixed 0-100% scale; excluded countries in grey. *Why this chart:* A choropleth shows the spatial pattern of the energy transition (regional clusters such as hydro-rich South America and fossil-based Middle East) that a table or bar chart would hide.
 
-![Figure 9](../images/iter1_change_2000_2018.png)
+![Figure 8](../images/iter1_change_2000_2018.png)
 
-**Figure 9.** Each country's change in low-carbon electricity share between 2000-02 and 2016-18 (histogram, with the +/- threshold for a large change) and its rank at both endpoints (rank-rank scatter), top movers labelled. *Why this chart:* The histogram shows how large changes are and in which direction; the rank-rank scatter shows whether countries keep their positions (diagonal) or overtake each other, which is exactly what a single-year snapshot cannot show.
+**Figure 8.** Each country's change in low-carbon electricity share between 2000-02 and 2016-18 (histogram, with the +/- threshold for a large change) and its rank at both endpoints (rank-rank scatter), top movers labelled. *Why this chart:* The histogram shows how large changes are and in which direction; the rank-rank scatter shows whether countries keep their positions (diagonal) or overtake each other, which is exactly what a single-year snapshot cannot show.
 
 > **I1-3.** **Summaries of the low-carbon share of electricity look flat.**
 >
@@ -226,19 +222,15 @@ Figure 7 shows world electricity generation by source over 2000-2021, summed ove
 
 ### 5.3 [Unsupervised] K-means and PCA on raw shares
 
-We ran K-means on the 8 standardised mix shares and 3 intensities (n = 205 countries). A rule fixed before fitting chose k: highest silhouette among the k whose every cluster has >= 5 countries (ties -> smaller k). This gives k = 8 and a mean silhouette of 0.36, which Kaufman and Rousseeuw [23] call weak structure. The clusters largely re-label each country's dominant source (adjusted Rand index ARI = 0.66). Figure 10 shows how k was chosen, Figure 11 projects the countries onto two principal components and Figure 12 maps the clusters.
+We ran K-means on the 8 standardised mix shares and 3 intensities (n = 205 countries). A rule fixed before fitting chose k: highest silhouette among the k whose every cluster has >= 5 countries (ties -> smaller k). This gives k = 8 and a mean silhouette of 0.36, which Kaufman and Rousseeuw [23] call weak structure. The clusters largely re-label each country's dominant source (adjusted Rand index ARI = 0.66). Figure 9 projects the countries onto two principal components and Figure 10 maps the clusters.
 
-![Figure 10](../images/iter1_kmeans_k_selection.png)
+![Figure 9](../images/iter1_kmeans_pca.png)
 
-**Figure 10.** K-means inertia (elbow) and mean silhouette for k = 2..8 on the standardised 2018 mix shares and intensities, with the k chosen by the pre-set rule marked. *Why this chart:* Line charts over k are the standard way to compare cluster counts; showing the elbow and the silhouette side by side, with silhouette strength bands shaded, makes the choice of k checkable instead of a judgement call.
+**Figure 9.** Countries on the first two principal components of the iteration 1 clustering features, coloured by K-means cluster, next to a correlation circle of the feature loadings. *Why this chart:* A PCA biplot is the usual way to see 11-dimensional clusters in 2-D and to read which features separate them; splitting points and arrows into two panels with the same axes keeps both readable.
 
-![Figure 11](../images/iter1_kmeans_pca.png)
+![Figure 10](../images/iter1_kmeans_map.png)
 
-**Figure 11.** Countries on the first two principal components of the iteration 1 clustering features, coloured by K-means cluster, next to a correlation circle of the feature loadings. *Why this chart:* A PCA biplot is the usual way to see 11-dimensional clusters in 2-D and to read which features separate them; splitting points and arrows into two panels with the same axes keeps both readable.
-
-![Figure 12](../images/iter1_kmeans_map.png)
-
-**Figure 12.** Each country's iteration 1 K-means cluster (k = 8) on a world map. *Why this chart:* A categorical choropleth shows whether clusters follow geography (regional resource endowments) or cut across it, which a scatter plot cannot show.
+**Figure 10.** Each country's iteration 1 K-means cluster (k = 8) on a world map. *Why this chart:* A categorical choropleth shows whether clusters follow geography (regional resource endowments) or cut across it, which a scatter plot cannot show.
 
 > **I1-2.** **Euclidean K-means on the raw shares and intensities gives k = 8 (the largest k tried; silhouette has no clear peak) with a mean silhouette of 0.36, which is 'weak' structure (Kaufman & Rousseeuw). 7 of 8 clusters are named after one source, and the clusters largely re-label each country's dominant source (ARI = 0.66).**
 >
@@ -254,19 +246,15 @@ We ran K-means on the 8 standardised mix shares and 3 intensities (n = 205 count
 
 ### 5.4 [Supervised] Random Forest for grid carbon intensity
 
-A Random Forest [12] (500 trees, 5-fold cross-validation, n = 165) predicts 2018 grid carbon intensity from income, energy use, population and 2016 fossil production. **Leakage guard:** carbon intensity is computed from the electricity mix, so no mix share, mix-derived or emissions column may be a feature; `models.assert_no_leakage` checks every feature name before each fit. Result: R² 0.02 ± 0.10 and MAE 167 gCO2/kWh, against 177 for a mean predictor. Figure 13 compares predictions with actual values, Figure 14 ranks the features and Figure 15 maps the errors.
+A Random Forest [12] (500 trees, 5-fold cross-validation, n = 165) predicts 2018 grid carbon intensity from income, energy use, population and 2016 fossil production. **Leakage guard:** carbon intensity is computed from the electricity mix, so no mix share, mix-derived or emissions column may be a feature; `models.assert_no_leakage` checks every feature name before each fit. Result: R² 0.02 ± 0.10 and MAE 167 gCO2/kWh, against 177 for a mean predictor. Figure 11 compares predictions with actual values and Figure 12 maps the errors.
 
-![Figure 13](../images/iter1_rf_pred_vs_actual.png)
+![Figure 11](../images/iter1_rf_pred_vs_actual.png)
 
-**Figure 13.** Out-of-fold Random Forest predictions of 2018 grid carbon intensity against the actual values, with the 1:1 line, the mean-predictor baseline, cross-validated metrics and the 8 largest errors named; colour = dominant source (display only). *Why this chart:* A predicted-vs-actual scatter shows both overall fit (distance from the 1:1 line) and which countries fail; colouring by a variable the model never saw reveals systematic error that one R-squared value hides.
+**Figure 11.** Out-of-fold Random Forest predictions of 2018 grid carbon intensity against the actual values, with the 1:1 line, the mean-predictor baseline, cross-validated metrics and the 8 largest errors named; colour = dominant source (display only). *Why this chart:* A predicted-vs-actual scatter shows both overall fit (distance from the 1:1 line) and which countries fail; colouring by a variable the model never saw reveals systematic error that one R-squared value hides.
 
-![Figure 14](../images/iter1_rf_importance.png)
+![Figure 12](../images/iter1_rf_residual_map.png)
 
-**Figure 14.** Permutation importance of each Random Forest feature on held-out folds: the mean rise in MAE (gCO2/kWh) when the feature is shuffled, with ±1 sd whiskers. *Why this chart:* Sorted horizontal bars compare a handful of features on one scale and leave room for long names; the error bars show whether an importance is distinguishable from 0.
-
-![Figure 15](../images/iter1_rf_residual_map.png)
-
-**Figure 15.** Out-of-fold Random Forest residual (actual minus predicted carbon intensity, 2018) for each of the countries in the RF set, on a diverging scale centred at 0. *Why this chart:* A diverging choropleth centred at zero shows whether errors cluster in space (e.g. hydro-rich regions under one colour), which a residual table cannot show.
+**Figure 12.** Out-of-fold Random Forest residual (actual minus predicted carbon intensity, 2018) for each of the countries in the RF set, on a diverging scale centred at 0. *Why this chart:* A diverging choropleth centred at zero shows whether errors cluster in space (e.g. hydro-rich regions under one colour), which a residual table cannot show.
 
 > **I1-4.** **The iteration 1 Random Forest barely beats a mean predictor: cross-validated R² = 0.02 ± 0.10 (baseline -0.01), MAE = 167 vs 177 gCO2/kWh for the baseline.**
 >
@@ -306,19 +294,15 @@ Each iteration 1 inference names a defect, and each defect gets one transformati
 
 **Two trajectory tables.** A descriptive table uses endpoints up to 2019–21 for visuals; a model table uses no year after 2018, and its builder raises an error if given later data, so the Random Forest v2 and the 2019–21 forecast cannot see the future.
 
-Figure 16 lists what changed, Figure 17 shows the effect of log1p on skew (Table 8) and Figure 18 shows the effect of the CLR on the geometry of the mix.
+Table 13 lists what changed; Figure 13 shows the effect of log1p on skew (Table 8) and Figure 14 shows the effect of the CLR on the geometry of the mix.
 
-![Figure 16](../images/loop_before_after_table.png)
+![Figure 13](../images/loop_skew_before_after.png)
 
-**Figure 16.** Before/after table of the feedback loop: unit of analysis, rows, years, feature columns, scale, mix representation, income context and time information, each linked to the iteration 1 inference that triggered it. *Why this chart:* A two-column table states exactly what changed in the data, with computed counts; it is the clearest proof that the loop transformed the data rather than restyled it.
+**Figure 13.** Histograms of energy, electricity and GDP per person in 2018, raw (top) and after log1p (bottom), with n and skewness from results/loop_skew.csv. *Why this chart:* Paired histograms on the same countries show the shape change directly: a long right tail on the raw scale becomes a roughly symmetric distribution after log1p.
 
-![Figure 17](../images/loop_skew_before_after.png)
+![Figure 14](../images/loop_clr_before_after.png)
 
-**Figure 17.** Histograms of energy, electricity and GDP per person in 2018, raw (top) and after log1p (bottom), with n and skewness from results/loop_skew.csv. *Why this chart:* Paired histograms on the same countries show the shape change directly: a long right tail on the raw scale becomes a roughly symmetric distribution after log1p.
-
-![Figure 18](../images/loop_clr_before_after.png)
-
-**Figure 18.** PCA of the 2018 electricity mix for the iteration 2 countries: z-scored raw shares (left) vs CLR log-ratios (right), coloured by dominant source, with the pair whose distance rank rises most joined in both panels. *Why this chart:* Side-by-side PCA scatters of the same countries show how the representation changes the geometry: which countries are neighbours, and how much variance the first two components hold.
+**Figure 14.** PCA of the 2018 electricity mix for the iteration 2 countries: z-scored raw shares (left) vs CLR log-ratios (right), coloured by dominant source, with the pair whose distance rank rises most joined in both panels. *Why this chart:* Side-by-side PCA scatters of the same countries show how the representation changes the geometry: which countries are neighbours, and how much variance the first two components hold.
 
 **Table 8.** Skewness before and after log1p (2018).
 
@@ -342,19 +326,19 @@ Iteration 2 starts from the transformed data: 162 countries, one row each, in th
 
 *Hypothesis (from the plan):* Energy use is decoupling from GDP, and more so in richer income tiers.
 
-Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2000–02 to 2016–18). *Absolute* decoupling means GDP rose while energy per person fell; *relative* means both rose but energy more slowly. Differences between income tiers use the Kruskal–Wallis test [14] with Holm-corrected pairwise comparisons [15]. Figure 19 classifies every country, Figure 20 compares the tiers and Figure 21 shows the low-carbon share of each tier at both ends of the window.
+Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2000–02 to 2016–18). *Absolute* decoupling means GDP rose while energy per person fell; *relative* means both rose but energy more slowly. Differences between income tiers use the Kruskal–Wallis test [14] with Holm-corrected pairwise comparisons [15]. Figure 15 classifies every country, Figure 16 compares the tiers and Figure 17 shows the low-carbon share of each tier at both ends of the window.
 
-![Figure 19](../images/iter2_decoupling_quadrant.png)
+![Figure 15](../images/iter2_decoupling_quadrant.png)
 
-**Figure 19.** Each country's yearly growth of GDP per person vs energy use per person (2000-02 to 2016-18), with the 45-degree and zero lines, the decoupling classes and their counts; colour = data-derived income tier, hollow = small state. *Why this chart:* A growth-vs-growth scatter turns decoupling into geometry: the 45-degree line separates relative decoupling from coupling and the zero line marks absolute decoupling, so the class of every country is visible at once.
+**Figure 15.** Each country's yearly growth of GDP per person vs energy use per person (2000-02 to 2016-18), with the 45-degree and zero lines, the decoupling classes and their counts; colour = data-derived income tier, hollow = small state. *Why this chart:* A growth-vs-growth scatter turns decoupling into geometry: the 45-degree line separates relative decoupling from coupling and the zero line marks absolute decoupling, so the class of every country is visible at once.
 
-![Figure 20](../images/iter2_decoupling_by_tier.png)
+![Figure 16](../images/iter2_decoupling_by_tier.png)
 
-**Figure 20.** Decoupling (GDP growth minus energy growth, pp per year) per income tier: box plot plus every country, n per tier, the Kruskal-Wallis p and the Holm-corrected pairs that differ. *Why this chart:* A box plot with the points overlaid shows each tier's median and spread and every country behind it, which matters with ~40 countries per tier; the test results sit on the same figure.
+**Figure 16.** Decoupling (GDP growth minus energy growth, pp per year) per income tier: box plot plus every country, n per tier, the Kruskal-Wallis p and the Holm-corrected pairs that differ. *Why this chart:* A box plot with the points overlaid shows each tier's median and spread and every country behind it, which matters with ~40 countries per tier; the test results sit on the same figure.
 
-![Figure 21](../images/iter2_slope_lowcarbon_by_income.png)
+![Figure 17](../images/iter2_slope_lowcarbon_by_income.png)
 
-**Figure 21.** (a) Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the middle 50% of countries as a bar at each end; (b) the median of each country's own change, per tier. *Why this chart:* A slope chart compares four groups at two time points with one line each, and the separate bar panel shows the per-country median change directly, because it need not equal the difference of the two tier medians.
+**Figure 17.** (a) Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the middle 50% of countries as a bar at each end; (b) the median of each country's own change, per tier. *Why this chart:* A slope chart compares four groups at two time points with one line each, and the separate bar panel shows the per-country median change directly, because it need not equal the difference of the two tier medians.
 
 > **I2-1.** **Energy use is decoupling from GDP, but mainly outside the poorest tier.**
 >
@@ -369,11 +353,11 @@ Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2
 
 *Hypothesis (from the plan):* Logs help OLS: a log-log fit explains more and is less heteroscedastic.
 
-We regress log energy per person on log GDP per person with heteroscedasticity-robust HC3 standard errors [16]; the slope is an elasticity. Figure 22 shows the fit.
+We regress log energy per person on log GDP per person with heteroscedasticity-robust HC3 standard errors [16]; the slope is an elasticity. Figure 18 shows the fit.
 
-![Figure 22](../images/iter2_loglog_gdp_energy.png)
+![Figure 18](../images/iter2_loglog_gdp_energy.png)
 
-**Figure 22.** Energy vs GDP per person (2018) on log-log axes with the OLS fit, its HC3 95% confidence band, the elasticity with CI, R-squared and Breusch-Pagan p; the largest residuals are named. *Why this chart:* Log axes turn a multiplicative relationship into a straight line whose slope is the elasticity, and spread the countries that crowded the corner of the raw-scale plot.
+**Figure 18.** Energy vs GDP per person (2018) on log-log axes with the OLS fit, its HC3 95% confidence band, the elasticity with CI, R-squared and Breusch-Pagan p; the largest residuals are named. *Why this chart:* Log axes turn a multiplicative relationship into a straight line whose slope is the elasticity, and spread the countries that crowded the corner of the raw-scale plot.
 
 > **I2-2.** **On log-log axes energy per person rises more than proportionally with GDP per person across countries: elasticity 1.20 (95% CI 1.13-1.27, HC3, n = 165), so a country with 10% higher GDP per person uses about 12% more energy per person.**
 >
@@ -386,9 +370,9 @@ We regress log energy per person on log GDP per person with heteroscedasticity-r
 
 *Hypothesis (from the plan):* Trajectory + CLR clusters are better separated than the iteration 1 clusters and read as transition archetypes such as 'Legacy clean (hydro/nuclear)' and 'Fast wind/solar adopters'.
 
-Countries are clustered on 17 standardised features: 9 trajectory features (growth, decoupling, change in the low-carbon, coal and solar+wind shares, carbon-intensity change, slope) and the 8 CLR mix coordinates. Small states (< 1 M people) are left out of the fit and assigned to the nearest centroid afterwards. K-means [10] and a diagonal-covariance Gaussian mixture [17] are compared for k = 3..7 by a rule fixed in advance (highest silhouette among the k (and methods) whose every cluster has >= 5 countries; GMM is used only if its BIC-best k also meets the size rule and its silhouette beats K-means (ties -> K-means, smaller k)); K-means with k = 5 is chosen. Archetype names follow a rule too: the largest positive CLR source plus the direction of the archetype's Mann–Kendall trend (Table 9). Figure 23 shows the model selection and Figure 24 compares the separation with iteration 1. Figure 25 profiles each archetype, Figure 26 maps them and Figure 27 shows each group's path.
+Countries are clustered on 17 standardised features: 9 trajectory features (growth, decoupling, change in the low-carbon, coal and solar+wind shares, carbon-intensity change, slope) and the 8 CLR mix coordinates. Small states (< 1 M people) are left out of the fit and assigned to the nearest centroid afterwards. K-means [10] and a diagonal-covariance Gaussian mixture [17] are compared for k = 3..7 by a rule fixed in advance (highest silhouette among the k (and methods) whose every cluster has >= 5 countries; GMM is used only if its BIC-best k also meets the size rule and its silhouette beats K-means (ties -> K-means, smaller k)); K-means with k = 5 is chosen. Archetype names follow a rule too: the source with the largest positive CLR centroid, plus the direction of the archetype's Mann–Kendall trend (Table 9). The source word names the source that is most over-represented relative to the average country, not necessarily the largest share in every member: a 'Gas grids' country can still generate mostly from coal. Figure 19 shows the model selection. Figure 20 profiles each archetype, Figure 21 maps them and Figure 22 shows each group's path.
 
-**Table 9.** The archetypes.
+**Table 9.** The archetypes. Counts include small states assigned after the fit; the profile heatmap counts only the countries in the fit. Names follow the CLR rule above (most over-represented source), not each member's largest source.
 
 | Archetype | Name (rule-based) | Countries | Sen slope (pp/yr) | Largest members |
 |---|---|---|---|---|
@@ -398,25 +382,21 @@ Countries are clustered on 17 standardised features: 9 trajectory features (grow
 | A4 | Coal grids, low-carbon share rising | 25 | +1.37 | China, United States, Germany, United Kingdom |
 | A5 | Hydro grids, low-carbon share falling | 19 | -1.36 | Vietnam, Tanzania, Peru, Ghana |
 
-![Figure 23](../images/iter2_k_selection.png)
+![Figure 19](../images/iter2_k_selection.png)
 
-**Figure 23.** K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; the silhouette panels use the same 0-0.5 scale and quality bands as the iteration 1 figure, and a circle would mark any k with a cluster under 5 countries (none). *Why this chart:* Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve; a shared silhouette scale keeps small differences from looking like swings.
+**Figure 19.** K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; the silhouette panels use the same 0-0.5 scale and quality bands as the iteration 1 figure, and a circle would mark any k with a cluster under 5 countries (none). *Why this chart:* Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve; a shared silhouette scale keeps small differences from looking like swings.
 
-![Figure 24](../images/iter2_vs_iter1_silhouette.png)
+![Figure 20](../images/iter2_archetype_profiles.png)
 
-**Figure 24.** Mean silhouette of K-means on the same 152 countries in the iteration 1 feature space (at k = 8 and at the iteration 2 k) and in the iteration 2 space. *Why this chart:* A bar per feature space on one axis answers a single question: did the transformation make clusters better separated? Reference lines mark the Kaufman-Rousseeuw cut-offs.
+**Figure 20.** Standardised centroid of every archetype on the 9 trajectory and 8 CLR features. *Why this chart:* A diverging heatmap centred at 0 shows at a glance which features separate which archetype, and the black line splits trajectory features from mix features.
 
-![Figure 25](../images/iter2_archetype_profiles.png)
+![Figure 21](../images/iter2_archetype_map.png)
 
-**Figure 25.** Standardised centroid of every archetype on the 9 trajectory and 8 CLR features. *Why this chart:* A diverging heatmap centred at 0 shows at a glance which features separate which archetype, and the black line splits trajectory features from mix features.
+**Figure 21.** Archetype of every country in the iteration 2 set (small states assigned post hoc). *Why this chart:* A categorical choropleth checks whether the archetypes are geographic blocs or cut across regions, which the heatmap cannot show.
 
-![Figure 26](../images/iter2_archetype_map.png)
+![Figure 22](../images/iter2_archetype_small_multiples.png)
 
-**Figure 26.** Archetype of every country in the iteration 2 set (small states assigned post hoc). *Why this chart:* A categorical choropleth checks whether the archetypes are geographic blocs or cut across regions, which the heatmap cannot show.
-
-![Figure 27](../images/iter2_archetype_small_multiples.png)
-
-**Figure 27.** Median and interquartile band of the low-carbon share of electricity, 2000-2021, per archetype. *Why this chart:* One panel per archetype on a shared y axis shows each group's path without the overplotting of 160 lines, and makes levels directly comparable.
+**Figure 22.** Median and interquartile band of the low-carbon share of electricity, 2000-2021, per archetype. *Why this chart:* One panel per archetype on a shared y axis shows each group's path without the overplotting of 160 lines, and makes levels directly comparable.
 
 > **I2-3.** **K-means on trajectory + CLR features gives 5 archetypes.**
 >
@@ -436,11 +416,11 @@ Countries are clustered on 17 standardised features: 9 trajectory features (grow
 
 *Hypothesis (from the plan):* Fossil producers are stuck with carbon-intensive grids.
 
-We compare the 2018 grid carbon intensity of fossil producers with all other countries using the Mann–Whitney test [19] and the rank-biserial correlation as effect size. Figure 28 shows both groups.
+We compare the 2018 grid carbon intensity of fossil producers with all other countries using the Mann–Whitney test [19] and the rank-biserial correlation as effect size. Figure 23 shows both groups.
 
-![Figure 28](../images/iter2_producers_carbon.png)
+![Figure 23](../images/iter2_producers_carbon.png)
 
-**Figure 28.** Grid carbon intensity in 2018 for fossil producers (production >= own energy use, 2000-16 means) and all other countries, with the Mann-Whitney test. *Why this chart:* A box plot with every country overlaid compares two groups' medians and spreads and shows the exceptions (clean-grid producers) that a bar of means would hide.
+**Figure 23.** Grid carbon intensity in 2018 for fossil producers (production >= own energy use, 2000-16 means) and all other countries, with the Mann-Whitney test. *Why this chart:* A box plot with every country overlaid compares two groups' medians and spreads and shows the exceptions (clean-grid producers) that a bar of means would hide.
 
 > **I2-4.** **Fossil producers (fossil production per person >= own energy use, 2000-16; n = 45) and the other 160 countries: median 2018 grid carbon intensity 490 vs 443 gCO2/kWh (Mann-Whitney p = 0.438, rank-biserial r = -0.08).**
 >
@@ -455,19 +435,15 @@ We compare the 2018 grid carbon intensity of fossil producers with all other cou
 
 *Hypothesis (from the plan):* Adding leak-free history features improves the Random Forest; if not, report that.
 
-RF v2 adds the history and context features asked for by I1-4 to the iteration 1 features and is scored on the same 162 countries and the same folds as a re-scored v1 (3 iteration 1 countries lack trajectory data). The leakage guard is re-run on the new features. A log transform would not change a Random Forest (trees split on ranks), so any change comes from the new features, not from rescaling. Importance is read two ways: held-out permutation importance and SHAP values [20] from a forest refitted on all rows (for explanation only). Figure 29 compares the models, Figure 30 ranks the features and Figure 31 shows the direction of each feature's effect.
+RF v2 adds the history and context features asked for by I1-4 to the iteration 1 features and is scored on the same 162 countries and the same folds as a re-scored v1 (3 iteration 1 countries lack trajectory data). The leakage guard is re-run on the new features. A log transform would not change a Random Forest (trees split on ranks), so any change comes from the new features, not from rescaling. Importance is read two ways: held-out permutation importance and SHAP values [20] from a forest refitted on all rows (for explanation only). Figure 24 compares the models and Figure 25 shows the direction of each feature's effect.
 
-![Figure 29](../images/iter2_rf_improvement.png)
+![Figure 24](../images/iter2_rf_improvement.png)
 
-**Figure 29.** Cross-validated R² and MAE of the mean predictor, RF v1 and RF v2 on the same countries and folds (bars = mean, whiskers = fold sd, lines = paired folds). *Why this chart:* Bars with fold error bars show the size of the change against fold-to-fold noise, and the paired lines show whether v2 wins consistently or only on average.
+**Figure 24.** Cross-validated R² and MAE of the mean predictor, RF v1 and RF v2 on the same countries and folds (bars = mean, whiskers = fold sd, lines = paired folds). *Why this chart:* Bars with fold error bars show the size of the change against fold-to-fold noise, and the paired lines show whether v2 wins consistently or only on average.
 
-![Figure 30](../images/iter2_rf_importance.png)
+![Figure 25](../images/iter2_shap_summary.png)
 
-**Figure 30.** Held-out permutation importance of every RF v2 feature (rise in MAE when shuffled). *Why this chart:* A sorted horizontal bar chart ranks features and its error bars show which importances are distinguishable from zero; colour marks the features the loop added.
-
-![Figure 31](../images/iter2_shap_summary.png)
-
-**Figure 31.** SHAP beeswarm for RF v2: one dot per country and feature; position = how much that feature pushed the prediction, colour = the feature's value (red high, blue low). *Why this chart:* A beeswarm shows both how much a feature matters and in which direction its high and low values push the prediction, which a bar of mean importance cannot show.
+**Figure 25.** SHAP beeswarm for RF v2: one dot per country and feature; position = how much that feature pushed the prediction, colour = the feature's value (red high, blue low). *Why this chart:* A beeswarm shows both how much a feature matters and in which direction its high and low values push the prediction, which a bar of mean importance cannot show.
 
 > **I2-5.** **Effect of adding the feedback loop's history and context features to the Random Forest: on the same 162 countries and folds, mean R² goes 0.02 -> 0.03 and MAE 166 -> 171 gCO2/kWh (mean predictor 178); v2 has the lower MAE in 1 of 5 folds (mean paired change +4.4 +- 7.3), so the change is within fold-to-fold noise.**
 >
@@ -482,7 +458,7 @@ RF v2 adds the history and context features asked for by I1-4 to the iteration 1
 
 *Hypothesis (from the plan):* Trend-based group forecasts beat the naive last value, and 2020 shows a COVID demand shock.
 
-The same clustering is re-fitted on the pre-2019 table, and each group's median low-carbon share is forecast from 2000–2018 only (time-based split; the code asserts that training ends in 2018 and the test years are exactly 2019–2021). Holt's linear trend [21] (plain and damped) and ARIMA(1,1,0) are compared with the naive last value [22] (Table 10, Figure 32).
+The same clustering is re-fitted on the pre-2019 table, and each group's median low-carbon share is forecast from 2000–2018 only (time-based split; the code asserts that training ends in 2018 and the test years are exactly 2019–2021). Holt's linear trend [21] (plain and damped) and ARIMA(1,1,0) are compared with the naive last value [22] (Table 10, Figure 26).
 
 **Table 10.** Forecast MAE (pp), 2019–2021.
 
@@ -494,9 +470,9 @@ The same clustering is re-fitted on the pre-2019 table, and each group's median 
 | P4: Oil grids | 3.32 | 2.66 | 2.73 | 2.98 |
 | P5: Hydro grids | 1.21 | 5.0 | 1.07 | 1.16 |
 
-![Figure 32](../images/iter2_forecast_vs_actual.png)
+![Figure 26](../images/iter2_forecast_vs_actual.png)
 
-**Figure 32.** Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95% interval and the actual values; top row on the full scale, bottom row zoomed on 2015-2021 with its own y scale. *Why this chart:* Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value, and the zoom row separates methods that overlap on the full scale.
+**Figure 26.** Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95% interval and the actual values; top row on the full scale, bottom row zoomed on 2015-2021 with its own y scale. *Why this chart:* Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value, and the zoom row separates methods that overlap on the full scale.
 
 > **I2-6.** **Trained on 2000-2018 and tested on 2019-2021, the 5 pre-2019 groups (same method and k as the archetypes; ARI with them 0.79) give mean MAE: Naive (last value) 2.47 pp, Holt linear trend 2.63 pp, Holt damped trend 2.02 pp, ARIMA(1,1,0) 2.09 pp.**
 >
@@ -514,7 +490,7 @@ The same clustering is re-fitted on the pre-2019 table, and each group's median 
 
 *Does it mean a dirtier grid?* No clear link. The Random Forest could not predict grid carbon intensity from income, growth or fuel production even after the feedback loop (I1-4, I2-5), and fossil producers are not significantly dirtier (I2-4, p = 0.44). What sets a grid's carbon intensity is its mix, which reflects resources and policy choices that income does not capture.
 
-*How are countries moving?* Along a few broad paths (I2-3): coal-based grids (including China, the United States and Germany) gained low-carbon share fastest; a group of hydro-based grids lost share as demand grew faster than hydro capacity; gas- and hydro-based grids were mostly flat. The flat global trend in iteration 1 (I1-3) hides these opposing movements, which is what the feedback loop was built to reveal.
+*How are countries moving?* Along a few broad paths (I2-3): the coal-enriched archetype (it includes China, the United States and Germany, whose largest sources differ) gained low-carbon share fastest; one hydro-enriched archetype lost share, and about half of its members generate mostly from oil, so this dataset cannot say why; the gas- and hydro-enriched rest were mostly flat. The flat global trend in iteration 1 (I1-3) hides these opposing movements, which is what the feedback loop was built to reveal.
 
 ### 8.2 The ten inferences
 
@@ -524,16 +500,16 @@ Table 11 lists every inference with its key number, the figures that support it 
 
 | ID | Finding | Key number | Type | Figures | Triggers loop |
 |---|---|---|---|---|---|
-| I1-1 | Raw per-person variables are skewed, and a straight-line fit is heteroscedastic | max skewness 4.83; Breusch–Pagan p = 0.001 | Statistics | 3–6, 17 | yes |
-| I1-2 | K-means on raw shares re-labels each grid's dominant source | silhouette 0.36; ARI 0.66 | Unsupervised | 10–12, 18 | yes |
-| I1-3 | A flat world total hides large moves in opposite directions | 69 of 201 countries moved more than 10 pp | Statistics | 7–9, 16 | yes |
-| I1-4 | Income, energy and producer features barely beat a mean predictor | R² 0.02 ± 0.10 | Supervised | 13–15 | yes |
-| I2-1 | Energy decouples from GDP, mostly outside the Low tier | 46 absolute and 75 relative of 162; Kruskal–Wallis p = 8.3e-05 | Statistics | 19–21 | no |
-| I2-2 | Across countries, energy rises slightly faster than income | elasticity 1.20 (95% CI 1.13–1.27) | Statistics | 22 | no |
-| I2-3 | 5 transition archetypes, stable but weakly separated | ARI 0.82; silhouette 0.14 (iteration 1: 0.28) | Unsupervised | 23–27 | no |
-| I2-4 | Fossil producers are not significantly dirtier | 490 vs 443 gCO2/kWh; p = 0.44 | Statistics | 28 | no |
-| I2-5 | History features do not improve the Random Forest | v2 better in 1 of 5 folds; MAE v2 171, v1 166 gCO2/kWh | Supervised | 29–31 | no |
-| I2-6 | Damped Holt and ARIMA(1,1,0) beat the naive last value; linear Holt did not | mean MAE: damped Holt 2.02 pp, naive 2.47 pp; generation in 2020 -0.3% | Supervised | 32 | no |
+| I1-1 | Raw per-person variables are skewed, and a straight-line fit is heteroscedastic | max skewness 4.83; Breusch–Pagan p = 0.001 | Statistics | 3–5, 13 | yes |
+| I1-2 | K-means on raw shares re-labels each grid's dominant source | silhouette 0.36; ARI 0.66 | Unsupervised | 9–10, 14 | yes |
+| I1-3 | A flat world total hides large moves in opposite directions | 69 of 201 countries moved more than 10 pp | Statistics | 6–8 | yes |
+| I1-4 | Income, energy and producer features barely beat a mean predictor | R² 0.02 ± 0.10 | Supervised | 11–12 | yes |
+| I2-1 | Energy decouples from GDP, mostly outside the Low tier | 46 absolute and 75 relative of 162; Kruskal–Wallis p = 8.3e-05 | Statistics | 15–17 | no |
+| I2-2 | Across countries, energy rises slightly faster than income | elasticity 1.20 (95% CI 1.13–1.27) | Statistics | 18 | no |
+| I2-3 | 5 transition archetypes, stable but weakly separated | ARI 0.82; silhouette 0.14 (iteration 1: 0.28) | Unsupervised | 19–22 | no |
+| I2-4 | Fossil producers are not significantly dirtier | 490 vs 443 gCO2/kWh; p = 0.44 | Statistics | 23 | no |
+| I2-5 | History features do not improve the Random Forest | v2 better in 1 of 5 folds; MAE v2 171, v1 166 gCO2/kWh | Supervised | 24–25 | no |
+| I2-6 | Damped Holt has the lowest mean error, but no method beats the naive last value reliably over three test years | mean MAE 2.02 vs naive 2.47 pp; groups beaten: linear Holt in 4, damped Holt in 4, ARIMA(1,1,0) in 2 of 5; generation in 2020 -0.3% | Supervised | 26 | no |
 
 ### 8.3 Hypotheses the data did not support
 
@@ -593,6 +569,7 @@ The loop changed the questions the models could answer more than their scores. C
 
 - All results are associations between countries or over time; none is causal.
 - Country-level patterns say nothing about households or regions inside a country.
+- Space enters only through maps and the small-state flag: no test of spatial dependence was run, so neighbouring countries are treated as independent and no regional claim is made beyond what the maps show.
 - The archetypes partition a continuum (silhouette 0.14); they are descriptive labels, not natural types.
 
 ## 9. Conclusion
@@ -637,7 +614,7 @@ Parts of the code, the tests and the first draft of this report were written wit
 
 Every figure of this report is a file in the `images/` folder. Table 14 maps each figure number to its file and to the inference it supports; Table 15 defines the technical terms.
 
-**Table 14.** Figure index.
+**Table 14.** Figure index. Rows marked 'images/ only' are figures in the images folder that the report body does not repeat (their content is in a table or another figure).
 
 | Figure | File in images/ | Inference |
 |---|---|---|
@@ -645,34 +622,34 @@ Every figure of this report is a file in the `images/` folder. Table 14 maps eac
 | 2 | workflow.png | – |
 | 3 | iter1_distributions.png | I1-1 |
 | 4 | iter1_gdp_vs_energy_linear.png | I1-1 |
-| 5 | iter1_corr_pearson_vs_spearman.png | I1-1 |
-| 6 | iter1_ols_residuals.png | I1-1 |
-| 7 | iter1_global_mix_area.png | I1-3 |
-| 8 | iter1_lowcarbon_choropleth_2018.png | I1-3 |
-| 9 | iter1_change_2000_2018.png | I1-3 |
-| 10 | iter1_kmeans_k_selection.png | I1-2 |
-| 11 | iter1_kmeans_pca.png | I1-2 |
-| 12 | iter1_kmeans_map.png | I1-2 |
-| 13 | iter1_rf_pred_vs_actual.png | I1-4 |
-| 14 | iter1_rf_importance.png | I1-4 |
-| 15 | iter1_rf_residual_map.png | I1-4 |
-| 16 | loop_before_after_table.png | I1-3 |
-| 17 | loop_skew_before_after.png | I1-1 |
-| 18 | loop_clr_before_after.png | I1-2 |
-| 19 | iter2_decoupling_quadrant.png | I2-1 |
-| 20 | iter2_decoupling_by_tier.png | I2-1 |
-| 21 | iter2_slope_lowcarbon_by_income.png | I2-1 |
-| 22 | iter2_loglog_gdp_energy.png | I2-2 |
-| 23 | iter2_k_selection.png | I2-3 |
-| 24 | iter2_vs_iter1_silhouette.png | I2-3 |
-| 25 | iter2_archetype_profiles.png | I2-3 |
-| 26 | iter2_archetype_map.png | I2-3 |
-| 27 | iter2_archetype_small_multiples.png | I2-3 |
-| 28 | iter2_producers_carbon.png | I2-4 |
-| 29 | iter2_rf_improvement.png | I2-5 |
-| 30 | iter2_rf_importance.png | I2-5 |
-| 31 | iter2_shap_summary.png | I2-5 |
-| 32 | iter2_forecast_vs_actual.png | I2-6 |
+| 5 | iter1_ols_residuals.png | I1-1 |
+| 6 | iter1_global_mix_area.png | I1-3 |
+| 7 | iter1_lowcarbon_choropleth_2018.png | I1-3 |
+| 8 | iter1_change_2000_2018.png | I1-3 |
+| 9 | iter1_kmeans_pca.png | I1-2 |
+| 10 | iter1_kmeans_map.png | I1-2 |
+| 11 | iter1_rf_pred_vs_actual.png | I1-4 |
+| 12 | iter1_rf_residual_map.png | I1-4 |
+| 13 | loop_skew_before_after.png | I1-1 |
+| 14 | loop_clr_before_after.png | I1-2 |
+| 15 | iter2_decoupling_quadrant.png | I2-1 |
+| 16 | iter2_decoupling_by_tier.png | I2-1 |
+| 17 | iter2_slope_lowcarbon_by_income.png | I2-1 |
+| 18 | iter2_loglog_gdp_energy.png | I2-2 |
+| 19 | iter2_k_selection.png | I2-3 |
+| 20 | iter2_archetype_profiles.png | I2-3 |
+| 21 | iter2_archetype_map.png | I2-3 |
+| 22 | iter2_archetype_small_multiples.png | I2-3 |
+| 23 | iter2_producers_carbon.png | I2-4 |
+| 24 | iter2_rf_improvement.png | I2-5 |
+| 25 | iter2_shap_summary.png | I2-5 |
+| 26 | iter2_forecast_vs_actual.png | I2-6 |
+| images/ only | iter1_corr_pearson_vs_spearman.png | I1-1 |
+| images/ only | iter1_kmeans_k_selection.png | I1-2 |
+| images/ only | iter1_rf_importance.png | I1-4 |
+| images/ only | loop_before_after_table.png | I1-3 |
+| images/ only | iter2_vs_iter1_silhouette.png | I2-3 |
+| images/ only | iter2_rf_importance.png | I2-5 |
 
 **Table 15.** Glossary.
 

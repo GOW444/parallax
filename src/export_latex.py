@@ -37,6 +37,10 @@ KEYWORDS = (
 # (3.5 in) their text came out at about 3 pt, unreadable in print; at full width it is about 6 pt.
 # Add a file name here to put a simple figure back into one column.
 SINGLE_COLUMN_FIGURES: frozenset[str] = frozenset()
+# Tall figures (scatters, the SHAP beeswarm) are capped in height so the PDF stays under 60 pages;
+# keepaspectratio shrinks them evenly. The workflow diagram is the graded item and stays uncapped.
+MAX_HEIGHT = r"0.40\textheight"
+UNCAPPED_FIGURES = frozenset({"workflow.png"})
 FIGURE_WIDTH: dict[str, str] = {}  # per-figure width overrides; wide figures use the full width
 NARROW_COLUMN_CHARS = 12  # a table column whose longest cell is this short is not stretched
 ALLOWED_NON_ASCII = set("öçéèüäñ")  # letters that inputenc/T1 handle (author names in references)
@@ -281,7 +285,12 @@ def figure_block(number: int, filename: str, caption: str) -> list[str]:
     return [
         r"\begin{" + env + "}" + placement(env),
         r"\centering",
-        r"\includegraphics[width=" + width + "]{" + filename + "}",
+        r"\includegraphics[width="
+        + width
+        + ("" if filename in UNCAPPED_FIGURES else r",height=" + MAX_HEIGHT + ",keepaspectratio")
+        + "]{"
+        + filename
+        + "}",
         r"\caption{" + inline(caption) + "}",
         r"\label{fig:" + str(number) + "}",
         r"\end{" + env + "}",

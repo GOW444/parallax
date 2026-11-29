@@ -1109,3 +1109,31 @@ registry rows). What was wrong, and what was done:
   transform, not the largest share, so some members read oddly (India under "Gas grids"). The names
   now appear on more figures; renaming them would change the inference text, the tables, the slides
   and the viva notes together.
+
+
+## Report under 60 pages, and the text-level audit findings · Nov 29, 2026
+
+- **Length.** The PDF was 62 pages (29 + 33 for A1). It is now 58: a 25-page report (with the
+  Appendix B divider) plus the unchanged 33-page A1 report. Six figures that repeat a table or
+  another figure are kept in `images/` but no longer printed (Pearson vs Spearman matrices, the
+  iteration 1 k scan, both permutation-importance bar charts, the loop before/after table, the
+  silhouette bars; their numbers stay in the text, Tables 7, 9 and 13, and the inference boxes).
+  Tall figures are capped at 40% of the text height; the workflow diagram is not capped.
+- **Grade (rubric of the brief, my judgement).** Completeness 4/5 (no video); correctness of
+  inferences 3.5 -> 4/5 after the fixes below; data handling 4.5/5; quality of inferences 3.5 -> 4/5;
+  report quality 4 -> 4.5/5 (shorter, no overclaims; the red AI-note TODO remains); video 1/5
+  (not recorded); workflow 4.5/5. The video is the largest gap; it is the team's.
+- **Fixed in the text (from GRADING_AUDIT.md).** M-2: the abstract and the inference register no
+  longer say ARIMA and damped Holt "beat" the naive forecast; they say damped Holt has the lowest
+  mean error and that three test years show no reliable advantage, with per-group win counts.
+  M-1 (text-only): 7.3 states that an archetype's source word is the source most over-represented
+  relative to the average country, not each member's largest source; 8.1 no longer calls the United
+  States "coal-based" and drops the unsupported "hydro capacity" mechanism (half of that archetype is
+  oil-dominant). M-3: a limitation on space (no test of spatial dependence). m-1: the archetype table
+  caption explains why the heatmap's counts differ (small states assigned after the fit).
+- **Checked.** 193 tests pass (one new: the height cap spares the workflow diagram); ruff clean;
+  compiled with Tectonic: 58 pages, 26 figures, 15 tables, no unresolved references, no errors;
+  `.tex` and PDF stamped in `report/build_stamps.json`.
+- **Not done.** The archetype names themselves were not changed (that needs the figure, slide and
+  deck regeneration the team has not decided on). The AI-usage note, the video, the speaker decks'
+  `[Speaker N]` and their old figures are the team's.
