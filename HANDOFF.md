@@ -64,9 +64,10 @@ What to look at in the PDF before submitting:
   in the reproducibility paragraph is stretched by justification;
 - adding text (for example the students' own certifications) can push the PDF to 60 pages, which
   is over the limit: it has one page to spare, so keep those answers short;
-- the Word copy (`report/A3_report.docx`), the old deck (`video/A3_slides.pptx`) and the three
-  speaker decks still embed figures from before the Nov 29 figure pass: the packager reports the
-  first two as unstamped until they are rebuilt; the speaker decks have no generator in the repo;
+- the Word copy (`report/A3_report.docx`) and the old deck (`video/A3_slides.pptx`) still embed
+  figures from before the Nov 29 figure pass: the packager reports them as unstamped until they
+  are rebuilt. The three speaker decks were rebuilt after it (5-minute version, new figures);
+  they have no generator in the repo;
 - the six red **TODO(team)** markers (see section 2) must be gone: they are the certification and
   transcript-link lines of the three AI disclosure forms.
 
