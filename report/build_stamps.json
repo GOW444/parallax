@@ -1,7 +1,10 @@
 {
+  "report/A3_report.docx": {
+    "results": "d9bc0229be190132a82729afc5e2f925c801b16a81333614eb518dfa754467c0"
+  },
   "report/A3_report.pdf": {
     "results": "d9bc0229be190132a82729afc5e2f925c801b16a81333614eb518dfa754467c0",
-    "tex": "606fd07400979fcbd32ef8642fcec13cf283dbe6aad0e72aabf004cf9a61aabe"
+    "tex": "a559d5b21b6a49014dd8ddd79ef1dc98177f08a0d9bf2ea0397cb2dd1b730c20"
   },
   "report/latex/A3_report.tex": {
     "results": "d9bc0229be190132a82729afc5e2f925c801b16a81333614eb518dfa754467c0"
