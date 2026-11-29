@@ -269,4 +269,7 @@ def export(md_path: Path = REPORT_MD, out_path: Path = DOCX_PATH) -> Path:
 
 
 if __name__ == "__main__":
+    from src import config, package
+
     print(export())
+    package.stamp(config.ROOT, "report/A3_report.docx")

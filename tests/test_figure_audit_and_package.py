@@ -69,12 +69,12 @@ def _project(tmp_path, with_video=False, todo=False):
     (tmp_path / "report/A3_report.pdf").write_bytes(b"pdf")
     (tmp_path / "images/x.png").write_bytes(b"png")
     (tmp_path / "results/m.json").write_text("{}")
-    earlier = time.time() - 60  # results are older than the deliverables built from them
-    os.utime(tmp_path / "results/m.json", (earlier, earlier))
     (tmp_path / "README.md").write_text("TODO(team)" if todo else "ok")
     (tmp_path / "video/A3_slides.pptx").write_bytes(b"not a zip")
     if with_video:
         (tmp_path / "video/demo.mp4").write_bytes(b"video")
+    # the deliverables were built from these results
+    package.stamp(tmp_path, "report/A3_report.docx", "video/A3_slides.pptx", "report/A3_report.pdf")
     return tmp_path
 
 
@@ -104,9 +104,41 @@ def test_package_flags_a_placeholder_inside_the_report_docx(tmp_path):
     assert any("A3_report.docx" in p and "TODO(team)" in p for p in manifest["problems"])
 
 
-def test_package_flags_a_report_older_than_the_results(tmp_path):
+def test_package_flags_a_report_built_from_other_results(tmp_path):
+    root = _project(tmp_path, with_video=True)
+    (root / "results/m.json").write_text('{"changed": 1}')
+    problems = package.find_problems(root)
+    assert any("A3_report.docx" in p and "other results" in p for p in problems)
+
+
+def test_file_times_do_not_matter_only_content(tmp_path):
+    """A git checkout sets file times in any order; that alone must not flag anything."""
     root = _project(tmp_path, with_video=True)
     old = time.time() - 3600
-    os.utime(root / "report/A3_report.docx", (old, old))
-    manifest = package.build(root)
-    assert any("older than results" in p for p in manifest["problems"])
+    for name in ("report/A3_report.docx", "report/A3_report.pdf", "video/A3_slides.pptx"):
+        os.utime(root / name, (old, old))
+    assert package.find_problems(root) == []
+
+
+def test_unstamped_deliverable_is_flagged(tmp_path):
+    root = _project(tmp_path, with_video=True)
+    stamps = json.loads((root / package.STAMPS).read_text())
+    del stamps["video/A3_slides.pptx"]
+    (root / package.STAMPS).write_text(json.dumps(stamps))
+    assert any("A3_slides.pptx" in p and "no build stamp" in p for p in package.find_problems(root))
+
+
+def test_pdf_compiled_from_another_tex_is_flagged(tmp_path):
+    root = _project(tmp_path, with_video=True)
+    (root / "report/latex").mkdir(parents=True)
+    (root / "report/latex/A3_report.tex").write_text("v1")
+    package.stamp(root, "report/latex/A3_report.tex", "report/A3_report.pdf")
+    assert package.find_problems(root) == []
+    (root / "report/latex/A3_report.tex").write_text("v2")
+    assert any("another .tex" in p for p in package.find_problems(root))
+
+
+def test_audit_outputs_do_not_count_as_inputs(tmp_path):
+    root = _project(tmp_path, with_video=True)
+    (root / "results/number_audit.json").write_text('{"ran": "again"}')
+    assert package.find_problems(root) == []

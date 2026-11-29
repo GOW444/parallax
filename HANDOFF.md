@@ -18,11 +18,13 @@ All four must pass. `python -m src.package` lists exactly what is still missing.
 
 ## 1. The IEEE report is compiled: `report/A3_report.pdf` (Nov 29)
 
-`report/A3_report.pdf` (10.9 MB, 56 pages) was compiled from `report/latex/A3_report.tex` with
-Tectonic 0.17.0 (an XeTeX-based engine). It has the 23-page A3 report followed by the 33-page A1
-report as Appendix B (appended by the `.tex` itself with pdfpages: no manual merge). I rendered
-pages to images and looked at them: two columns, three authors, abstract, shaded inference boxes,
-all 32 figures and 15 tables inside the A3 part, no `??` references, no LaTeX errors.
+`report/A3_report.pdf` (11.0 MB, 62 pages) was compiled from `report/latex/A3_report.tex` with
+Tectonic 0.17.0 (an XeTeX-based engine). It has the 29-page A3 report (its last page is the
+"Appendix B · A1 report" divider) followed by the 33-page A1 report, appended by the `.tex` itself
+with pdfpages: no manual merge. Since the figure pass of Nov 29 every figure spans both columns,
+which is why the report grew from 23 pages. I rendered pages to images and looked at them: two
+columns, three authors, abstract, shaded inference boxes, all 32 figures and 15 tables inside the
+A3 part, no `??` references, no LaTeX errors.
 
 Compiling it found two real bugs, both fixed in `src/export_latex.py`: floats still waiting for a
 page were printed *after* the A1 pages (a `\clearpage` was missing before `\includepdf`), and two
@@ -32,12 +34,16 @@ figures vanished. Static checks alone had missed both.
 should compile there, but the PDF in the repo comes from Tectonic. If Overleaf gives an error,
 send me the first line of the log starting with `!`.
 
-**The PDF must be rebuilt after every change** (the packager flags it when it is older than the
-`.tex` or the results):
+**The PDF must be rebuilt after every change.** The packager knows what each generated file was
+built from: `report/build_stamps.json` records a fingerprint of `results/` for every deliverable
+and, for the PDF, of the `.tex` it was compiled from. It flags a file built from other results or
+another `.tex` (file times no longer matter, so a fresh clone is not flagged). The generators stamp
+their own output; the PDF needs one extra command after compiling:
 
 ```bash
-python -m src.report && python -m src.export_latex       # rebuilds report/latex/A3_report.tex
+python -m src.report && python -m src.export_latex       # rebuilds and stamps the .tex
 tectonic report/latex/A3_report.tex --outdir report      # or: cd report/latex && pdflatex A3_report.tex (twice)
+python -m src.package --stamp report/A3_report.pdf       # records which .tex the PDF came from
 ```
 
 Tectonic is one binary (https://github.com/tectonic-typesetting/tectonic/releases); it downloads
@@ -49,9 +55,12 @@ compile with pdfLaTeX, and save the result as `report/A3_report.pdf`.
 `../../images/` and for the A1 PDF in `../../DAS732_A1_Report.pdf` when no copy sits next to it.
 
 What to look at in the PDF before submitting:
-- float pages: the report has 34 two-column floats, so some pages hold only figures; the last
-  A3 page (23) holds only Figure 32 and is mostly empty;
-- the typewriter text in the reproducibility paragraph (page 21) is stretched by justification;
+- float pages: the report has 45 two-column floats (all 32 figures and 13 of the 15 tables), so
+  some pages hold only figures; page 26 holds Figure 32 and part of the discussion;
+- the typewriter text in the reproducibility paragraph (page 27) is stretched by justification;
+- the Word copy (`report/A3_report.docx`), the old deck (`video/A3_slides.pptx`) and the three
+  speaker decks still embed figures from before the Nov 29 figure pass: the packager reports the
+  first two as unstamped until they are rebuilt; the speaker decks have no generator in the repo;
 - the red **TODO(team)** marker (see section 2) must be gone: it is in the AI-usage note.
 
 ## 2. Placeholders to fill (10 min), then rebuild

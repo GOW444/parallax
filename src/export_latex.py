@@ -570,5 +570,8 @@ def export(md_path: Path = REPORT_MD, tex_path: Path = TEX_PATH, stage: bool = T
 
 
 if __name__ == "__main__":
+    from src import package
+
     print(export())
     print(ZIP_PATH)
+    package.stamp(config.ROOT, "report/latex/A3_report.tex")

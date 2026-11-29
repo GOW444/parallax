@@ -389,5 +389,8 @@ def check(path: Path = PPTX_PATH) -> list[str]:
 
 
 if __name__ == "__main__":
+    from src import package
+
     out = build()
     print(out, check(out) or "deck check passed")
+    package.stamp(config.ROOT, "video/A3_slides.pptx")

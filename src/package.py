@@ -5,8 +5,10 @@ by script means it can be rebuilt after the report and video are finished, and t
 refuses to call it complete while a required item is absent, stale or still a placeholder.
 """
 
+import hashlib
 import json
 import shutil
+import sys
 import zipfile
 from pathlib import Path
 
@@ -74,31 +76,81 @@ def _text_bytes(path: Path) -> bytes:
         return path.read_bytes()
 
 
+# Generated deliverables, and how to rebuild each one.
+DERIVED = {
+    "report/A3_report.docx": "python -m src.report && python -m src.export_docx",
+    "report/latex/A3_report.tex": "python -m src.report && python -m src.export_latex",
+    "video/A3_slides.pptx": "python -m src.slides",
+    "report/A3_report.pdf": (
+        "compile report/latex/A3_report.tex, then python -m src.package --stamp "
+        "report/A3_report.pdf"
+    ),
+}
+STAMPS = "report/build_stamps.json"
+PDF, TEX = "report/A3_report.pdf", "report/latex/A3_report.tex"
+# Written by the audits, not read by any generator: they must not make outputs look stale.
+NOT_INPUTS = {"number_audit.json", "figure_audit.json"}
+
+
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def results_fingerprint(root: Path) -> str:
+    """One hash of every result file the generators read (json and csv in results/).
+
+    Why a hash and not file times: a git clone or checkout sets file times in no particular
+    order, so "older than results/" used to flag up-to-date files in a fresh clone.
+    """
+    digest = hashlib.sha256()
+    for path in sorted((root / "results").glob("*")):
+        if path.suffix in (".json", ".csv") and path.name not in NOT_INPUTS:
+            digest.update(path.name.encode())
+            digest.update(path.read_bytes().replace(b"\r\n", b"\n"))
+    return digest.hexdigest()
+
+
+def _text_hash(path: Path) -> str:
+    return _sha(path.read_bytes().replace(b"\r\n", b"\n"))
+
+
+def stamp(root: Path, *names: str) -> dict:
+    """Record what each generated file was built from (results; for the PDF, the .tex).
+
+    Run right after (re)building a file. The PDF needs its own call after compiling, because
+    the compile runs outside Python: python -m src.package --stamp report/A3_report.pdf
+    """
+    path = root / STAMPS
+    stamps = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    fingerprint = results_fingerprint(root)
+    for name in names:
+        if name not in DERIVED:
+            raise ValueError(f"{name} is not a generated deliverable ({', '.join(DERIVED)})")
+        entry = {"results": fingerprint}
+        if name == PDF and (root / TEX).exists():
+            entry["tex"] = _text_hash(root / TEX)
+        stamps[name] = entry
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(stamps, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return stamps
+
+
 def _stale(root: Path) -> list[str]:
-    """Generated deliverables older than the results they are built from."""
-    results = [p.stat().st_mtime for p in (root / "results").glob("*.json")]
-    if not results:
-        return []
-    newest = max(results)
+    """Generated deliverables built from other results (or, for the PDF, another .tex)."""
+    path = root / STAMPS
+    stamps = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    fingerprint = results_fingerprint(root)
     out = []
-    for name, command in (
-        ("report/A3_report.docx", "python -m src.report && python -m src.export_docx"),
-        (
-            "report/latex/A3_report.tex",
-            "python -m src.report && python -m src.export_latex",
-        ),
-        ("video/A3_slides.pptx", "python -m src.slides"),
-        (
-            "report/A3_report.pdf",
-            "python -m src.export_latex, then compile report/latex/A3_report.tex again",
-        ),
-    ):
-        path = root / name
-        if path.exists() and path.stat().st_mtime < newest:
-            out.append(f"{name}: older than results/ (regenerate with: {command})")
-    tex, pdf = root / "report/latex/A3_report.tex", root / "report/A3_report.pdf"
-    if tex.exists() and pdf.exists() and pdf.stat().st_mtime < tex.stat().st_mtime:
-        out.append("report/A3_report.pdf: older than report/latex/A3_report.tex (compile it again)")
+    for name, command in DERIVED.items():
+        if not (root / name).exists():
+            continue
+        entry = stamps.get(name)
+        if entry is None:
+            out.append(f"{name}: no build stamp, so it may be stale (rebuild with: {command})")
+        elif entry["results"] != fingerprint:
+            out.append(f"{name}: built from other results/ (rebuild with: {command})")
+        elif name == PDF and (root / TEX).exists() and entry.get("tex") != _text_hash(root / TEX):
+            out.append(f"{name}: compiled from another .tex (rebuild with: {command})")
     return out
 
 
@@ -143,6 +195,9 @@ def build(root: Path = config.ROOT) -> dict:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--stamp"]:  # python -m src.package --stamp report/A3_report.pdf ...
+        print(json.dumps(stamp(config.ROOT, *sys.argv[2:]), indent=2))
+        raise SystemExit(0)
     result = build()
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if result["ready_to_submit"] else 1)
