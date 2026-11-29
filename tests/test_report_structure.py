@@ -258,19 +258,11 @@ def test_every_member_has_an_ai_disclosure_form_in_the_course_layout():
         assert "Claude Code" in form
 
 
-def test_each_student_has_their_own_statement_and_tools_not_the_standard_certification():
-    """Section 5 holds each member's own statement; the form's stock certification is not used."""
-    from src import config
-
+def test_the_certification_is_left_for_each_student_not_signed_for_them():
+    """Only the student can certify originality; the form must not do it for them."""
     appendix = REPORT_TEXT.split("## Appendix A.")[1].split("## Appendix B.")[0]
-    assert "I certify" not in appendix and "TODO(team)" not in appendix
-    for (name, _, _), ai_use in zip(config.TEAM, config.AI_USE, strict=True):
-        form = appendix.split(f"### AI disclosure statement: {name}")[1].split("### AI disclosure")[
-            0
-        ]
-        assert f"**Core Logic & Analysis Statement:** {ai_use['statement']}" in form, name
-        assert ai_use["learning"] in form and ai_use["code"] in form, name
-        assert f"**Link to Chat Transcripts (If applicable):** {config.AI_TRANSCRIPTS}." in form
+    assert "I certify" not in appendix
+    assert appendix.count("TODO(team)") == 2 * 3  # certification and transcript link, per member
 
 
 def test_checkboxes_are_ticked_only_for_what_the_project_record_shows():

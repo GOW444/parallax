@@ -573,63 +573,6 @@ CONTRIBUTIONS = [
 ]
 # AI tool used by the whole team, as stated in every member's disclosure statement.
 AI_TOOL = "Claude Code (Anthropic's AI coding agent, models Claude Sonnet 5.5 and Opus 5.5)"
-# Each member's AI use and section 5 statement for their disclosure form (same order as TEAM),
-# as the members stated them on Nov 29. "code": tools that implemented code and drafted text;
-# "learning": tools used to understand the statistical methods. Pranav's commits to this repo
-# were also made with Claude Code (their messages carry its Co-Authored-By line), so it is listed.
-AI_USE = [
-    {
-        "code": "Claude Code (Anthropic's AI coding agent)",
-        "learning": "Gemini (Google)",
-        "statement": (
-            "I was primarily responsible for data handling, the producer-coverage fix, the "
-            "feedback loop transformations (log transformation, centred log-ratio "
-            "transformation, country trajectories and income tiers), and the 2019–2021 "
-            "forecasting analysis. I understand the rationale behind these transformations, the "
-            "change in the unit of analysis from country-year observations to country-level "
-            "trajectories, and the forecasting methods and their evaluation. I am able to explain "
-            "the implementation choices, interpret the resulting visualizations and analytical "
-            "findings, and take responsibility for verifying the results associated with my "
-            "assigned modules. AI tools assisted in generating the implementation code and "
-            "documentation, but I am responsible for understanding and defending the analytical "
-            "decisions and conclusions."
-        ),
-    },
-    {
-        "code": "Claude Code (Anthropic's AI coding agent)",
-        "learning": "Gemini (Google)",
-        "statement": (
-            "I was primarily responsible for the statistical analyses, including Mann–Kendall "
-            "trend tests, OLS regression, log-log elasticity analysis, decoupling analysis, and "
-            "Kruskal–Wallis tests. I also worked on both clustering iterations, including model "
-            "comparison, archetype identification, naming and geographical visualizations. I "
-            "understand the statistical methods used, their underlying assumptions, the "
-            "interpretation of their outputs, and the reasoning behind the analytical choices. I "
-            "take responsibility for explaining and verifying the findings associated with my "
-            "assigned modules. AI tools assisted in generating implementation code and drafting "
-            "documentation, but I am responsible for understanding and defending the methods, "
-            "interpretations and conclusions."
-        ),
-    },
-    {
-        "code": "OpenAI Codex and Claude Code (Anthropic's AI coding agent)",
-        "learning": "ChatGPT (OpenAI)",
-        "statement": (
-            "I was primarily responsible for implementing both Random Forest models, conducting "
-            "SHAP-based feature interpretation, preparing the visual analytics workflow diagram, "
-            "and coordinating report assembly, presentation slides and video editing. I "
-            "understand the modelling approach, the distinction between the two Random Forest "
-            "iterations, the interpretation of feature importance and SHAP outputs, and the role "
-            "of the workflow in connecting the two visual analytics iterations. I take "
-            "responsibility for explaining and verifying the findings associated with my assigned "
-            "modules. AI tools assisted in generating implementation code and drafting "
-            "documentation, but I am responsible for understanding and defending the modelling "
-            "decisions, interpretations and conclusions."
-        ),
-    },
-]
-# Shareable chat transcript links, as the members stated them.
-AI_TRANSCRIPTS = "none"
 # Facts quoted from the A1 report (DAS732_A1_Report.pdf: "Dataset and Preprocessing", p. 4, and
 # Section A, p. 7). They describe A1's own results, so they cannot be read from results/.
 A1_COMPLETE_CASE_PANELS = (63, 165, 51)  # countries: energy 1990-2022, GDP 2018, mix 2000-2022
