@@ -241,19 +241,19 @@ Iteration 1 deliberately uses the data as it comes: one year (2018, the last yea
 \label{sec:5.1}
 Fig.~\ref{fig:3} shows how four variables are distributed across countries in 2018, on raw scales. Fig.~\ref{fig:4} plots GDP against energy use per person and Fig.~\ref{fig:5} compares two correlation measures for seven key variables. GDP and energy per person are strongly associated (Pearson r = 0.85, Spearman $\rho$ = 0.95, n = 165). The gap between the two coefficients is a first sign that a few extreme countries drive the linear measure, so we fit an ordinary least squares line and read its residuals in Fig.~\ref{fig:6}.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter1_distributions.png}
+\includegraphics[width=\textwidth]{iter1_distributions.png}
 \caption{Histograms of energy, GDP and electricity per person and grid carbon intensity across countries in 2018, on raw scales, with median and skewness. \emph{Why this chart:} Histograms show the shape of each distribution (skew, long tails, outliers), which decides whether raw scales are suitable for distance-based models and OLS.}
 \label{fig:3}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter1_gdp_vs_energy_linear.png}
+\includegraphics[width=\textwidth]{iter1_gdp_vs_energy_linear.png}
 \caption{GDP per person vs primary energy per person in 2018 on linear axes, bubble area = population; top-10 energy users and the 3 most populous countries labelled. \emph{Why this chart:} A scatter is the standard view of a relationship between two quantities; bubble size adds population, so the reader sees that the axes are set by a few small states while most people live in the crowded bottom-left corner.}
 \label{fig:4}
-\end{figure}
+\end{figure*}
 
 \begin{figure*}[!tp]
 \centering
@@ -262,12 +262,12 @@ Fig.~\ref{fig:3} shows how four variables are distributed across countries in 20
 \label{fig:5}
 \end{figure*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter1_ols_residuals.png}
+\includegraphics[width=\textwidth]{iter1_ols_residuals.png}
 \caption{Residuals against fitted values for the raw-scale OLS of energy per person on GDP per person (2018), with a LOWESS trend and the 5 largest residuals labelled. \emph{Why this chart:} The residual-vs-fitted plot is the standard regression diagnostic: a funnel shows heteroscedasticity and a curved trend shows non-linearity, both of which a single R-squared hides.}
 \label{fig:6}
-\end{figure}
+\end{figure*}
 
 \begin{shaded}
 \small
@@ -362,12 +362,12 @@ We ran K-means on the 8 standardised mix shares and 3 intensities (n = 205 count
 \label{sec:5.4}
 A Random Forest~\cite{r12} (500 trees, 5-fold cross-validation, n = 165) predicts 2018 grid carbon intensity from income, energy use, population and 2016 fossil production. \textbf{Leakage guard:} carbon intensity is computed from the electricity mix, so no mix share, mix-derived or emissions column may be a feature; \texttt{models.assert\_\allowbreak{}no\_\allowbreak{}leakage} checks every feature name before each fit. Result: R$^2$ 0.02 $\pm$ 0.10 and MAE 167 gCO$_2$/kWh, against 177 for a mean predictor. Fig.~\ref{fig:13} compares predictions with actual values, Fig.~\ref{fig:14} ranks the features and Fig.~\ref{fig:15} maps the errors.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter1_rf_pred_vs_actual.png}
+\includegraphics[width=\textwidth]{iter1_rf_pred_vs_actual.png}
 \caption{Out-of-fold Random Forest predictions of 2018 grid carbon intensity against the actual values, with the 1:1 line, the mean-predictor baseline, cross-validated metrics and the 8 largest errors named; colour = dominant source (display only). \emph{Why this chart:} A predicted-vs-actual scatter shows both overall fit (distance from the 1:1 line) and which countries fail; colouring by a variable the model never saw reveals systematic error that one R-squared value hides.}
 \label{fig:13}
-\end{figure}
+\end{figure*}
 
 \begin{figure*}[!tp]
 \centering
@@ -478,12 +478,12 @@ Iteration 2 starts from the transformed data: 162 countries, one row each, in th
 
 Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2000--02 to 2016--18). \emph{Absolute} decoupling means GDP rose while energy per person fell; \emph{relative} means both rose but energy more slowly. Differences between income tiers use the Kruskal--Wallis test~\cite{r14} with Holm-corrected pairwise comparisons~\cite{r15}. Fig.~\ref{fig:19} classifies every country, Fig.~\ref{fig:20} compares the tiers and Fig.~\ref{fig:21} shows the low-carbon share of each tier at both ends of the window.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_decoupling_quadrant.png}
+\includegraphics[width=\textwidth]{iter2_decoupling_quadrant.png}
 \caption{Each country's yearly growth of GDP per person vs energy use per person (2000-02 to 2016-18), with the 45-degree and zero lines, the decoupling classes and their counts; colour = data-derived income tier, hollow = small state. \emph{Why this chart:} A growth-vs-growth scatter turns decoupling into geometry: the 45-degree line separates relative decoupling from coupling and the zero line marks absolute decoupling, so the class of every country is visible at once.}
 \label{fig:19}
-\end{figure}
+\end{figure*}
 
 \begin{figure*}[!tp]
 \centering
@@ -492,12 +492,12 @@ Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2
 \label{fig:20}
 \end{figure*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_slope_lowcarbon_by_income.png}
-\caption{Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the interquartile range at each end and the median per-country change. \emph{Why this chart:} A slope chart compares four groups at two time points with one line each: the direction and steepness of each line is the tier's change, and crossings are immediately visible.}
+\includegraphics[width=\textwidth]{iter2_slope_lowcarbon_by_income.png}
+\caption{(a) Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the middle 50\% of countries as a bar at each end; (b) the median of each country's own change, per tier. \emph{Why this chart:} A slope chart compares four groups at two time points with one line each, and the separate bar panel shows the per-country median change directly, because it need not equal the difference of the two tier medians.}
 \label{fig:21}
-\end{figure}
+\end{figure*}
 
 \begin{shaded}
 \small
@@ -517,12 +517,12 @@ Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2
 
 We regress log energy per person on log GDP per person with heteroscedasticity-robust HC3 standard errors~\cite{r16}; the slope is an elasticity. Fig.~\ref{fig:22} shows the fit.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_loglog_gdp_energy.png}
+\includegraphics[width=\textwidth]{iter2_loglog_gdp_energy.png}
 \caption{Energy vs GDP per person (2018) on log-log axes with the OLS fit, its HC3 95\% confidence band, the elasticity with CI, R-squared and Breusch-Pagan p; the largest residuals are named. \emph{Why this chart:} Log axes turn a multiplicative relationship into a straight line whose slope is the elasticity, and spread the countries that crowded the corner of the raw-scale plot.}
 \label{fig:22}
-\end{figure}
+\end{figure*}
 
 \begin{shaded}
 \small
@@ -556,12 +556,12 @@ A5 & Hydro grids, low-carbon share falling & 19 & $-$1.36 & Vietnam, Tanzania, P
 \end{tabularx}
 \end{table*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_k_selection.png}
-\caption{K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; circled points have a cluster under 5 countries. \emph{Why this chart:} Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve.}
+\includegraphics[width=\textwidth]{iter2_k_selection.png}
+\caption{K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; the silhouette panels use the same 0-0.5 scale and quality bands as the iteration 1 figure, and a circle would mark any k with a cluster under 5 countries (none). \emph{Why this chart:} Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve; a shared silhouette scale keeps small differences from looking like swings.}
 \label{fig:23}
-\end{figure}
+\end{figure*}
 
 \begin{figure*}[!tp]
 \centering
@@ -614,12 +614,12 @@ A5 & Hydro grids, low-carbon share falling & 19 & $-$1.36 & Vietnam, Tanzania, P
 
 We compare the 2018 grid carbon intensity of fossil producers with all other countries using the Mann--Whitney test~\cite{r19} and the rank-biserial correlation as effect size. Fig.~\ref{fig:28} shows both groups.
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_producers_carbon.png}
+\includegraphics[width=\textwidth]{iter2_producers_carbon.png}
 \caption{Grid carbon intensity in 2018 for fossil producers (production $\geq$ own energy use, 2000-16 means) and all other countries, with the Mann-Whitney test. \emph{Why this chart:} A box plot with every country overlaid compares two groups' medians and spreads and shows the exceptions (clean-grid producers) that a bar of means would hide.}
 \label{fig:28}
-\end{figure}
+\end{figure*}
 
 \begin{shaded}
 \small
@@ -646,19 +646,19 @@ RF v2 adds the history and context features asked for by I1-4 to the iteration 1
 \label{fig:29}
 \end{figure*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_rf_importance.png}
+\includegraphics[width=\textwidth]{iter2_rf_importance.png}
 \caption{Held-out permutation importance of every RF v2 feature (rise in MAE when shuffled). \emph{Why this chart:} A sorted horizontal bar chart ranks features and its error bars show which importances are distinguishable from zero; colour marks the features the loop added.}
 \label{fig:30}
-\end{figure}
+\end{figure*}
 
-\begin{figure}[!tbp]
+\begin{figure*}[!tp]
 \centering
-\includegraphics[width=\columnwidth]{iter2_shap_summary.png}
+\includegraphics[width=\textwidth]{iter2_shap_summary.png}
 \caption{SHAP beeswarm for RF v2: one dot per country and feature; position = how much that feature pushed the prediction, colour = the feature's value (red high, blue low). \emph{Why this chart:} A beeswarm shows both how much a feature matters and in which direction its high and low values push the prediction, which a bar of mean importance cannot show.}
 \label{fig:31}
-\end{figure}
+\end{figure*}
 
 \begin{shaded}
 \small
@@ -698,7 +698,7 @@ P5: Hydro grids & 1.21 & 5.0 & 1.07 & 1.16 \\
 \begin{figure*}[!tp]
 \centering
 \includegraphics[width=\textwidth]{iter2_forecast_vs_actual.png}
-\caption{Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95\% interval and the actual values. \emph{Why this chart:} Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value.}
+\caption{Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95\% interval and the actual values; top row on the full scale, bottom row zoomed on 2015-2021 with its own y scale. \emph{Why this chart:} Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value, and the zoom row separates methods that overlap on the full scale.}
 \label{fig:32}
 \end{figure*}
 
@@ -938,6 +938,18 @@ The A1 report (\emph{The World Energy Transition, 1990--2022}, Team Spectrum) is
 \bibitem{r23} L. Kaufman and P. J. Rousseeuw (1990). \emph{Finding Groups in Data: An Introduction to Cluster Analysis}. Wiley, New York.
 \end{thebibliography}
 
+\clearpage
+\onecolumn
+\thispagestyle{empty}
+\null\vfill
+\begin{center}
+{\fontsize{34}{40}\selectfont\bfseries Appendix B}\par\vspace{1.4em}
+{\Huge A1 report}\par\vspace{1.0em}
+{\Large\itshape The World Energy Transition, 1990--2022}\par\vspace{0.6em}
+{\large Team Spectrum}\par\vspace{2.2em}
+\fbox{\parbox{0.72\textwidth}{\centering\large The A1 report follows in full, as the brief asks. It is included for completeness and is not assessed as part of A3.}}
+\end{center}
+\vfill\null
 \clearpage
 \IfFileExists{DAS732_A1_Report.pdf}{\def\AonePDF{DAS732_A1_Report.pdf}}{\def\AonePDF{../../DAS732_A1_Report.pdf}}
 \includepdf[pages=-,fitpaper=true]{\AonePDF}

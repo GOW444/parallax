@@ -89,10 +89,15 @@ def test_a_table_always_gets_a_stretching_column():
     assert "tabularx" in block and "Y" in re.search(r"\{(l|Y)+\}", block).group(0)
 
 
-def test_wide_and_tall_figures_choose_the_float_class():
+def test_every_figure_spans_both_columns_unless_listed_as_single_column(monkeypatch):
+    """At one column the figures' text printed at about 3 pt, so all of them use full width."""
     assert xl.figure_block(2, "workflow.png", "c")[0].startswith(r"\begin{figure*}")
-    assert xl.figure_block(3, "iter1_distributions.png", "c")[0].startswith(r"\begin{figure}[")
     assert r"width=\textwidth]{workflow.png}" in "".join(xl.figure_block(2, "workflow.png", "c"))
+    assert TEX.count(r"\begin{figure*}") == len(report.FIGURE_ORDER)
+    assert r"\begin{figure}" not in TEX
+    monkeypatch.setattr(xl, "SINGLE_COLUMN_FIGURES", frozenset({"iter1_distributions.png"}))
+    assert xl.figure_block(3, "iter1_distributions.png", "c")[0].startswith(r"\begin{figure}[")
+    assert r"width=\columnwidth]" in "".join(xl.figure_block(3, "iter1_distributions.png", "c"))
 
 
 def test_floats_may_use_float_pages_so_the_queue_cannot_overflow():

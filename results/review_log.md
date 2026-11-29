@@ -1072,3 +1072,40 @@ the author names copied from the A1 report.
 - **Not verified.** pdfLaTeX / Overleaf was not tried. Float placement leaves some pages with only
   figures and a mostly empty last page (23). The references, the AI-usage note and the "modules
   led" placeholder are still open.
+
+
+## Figure quality pass · Nov 29, 2026
+
+All 32 figures were opened and inspected as images (the figure audit only checks files, dpi and
+registry rows). What was wrong, and what was done:
+
+- **Incomplete or misleading, fixed.** (1) The archetype map, profile heatmap and small multiples
+  named archetypes only "A1..A5": they now carry the rule-based names. (2) The k-selection figure
+  drew each silhouette panel on its own y axis (0.127-0.144 and 0.03-0.07), which made noise look
+  like swings: both now use the 0-0.5 scale and the quality bands of the iteration 1 figure; its
+  legend no longer covers a point and the title says "K-means". (3) The income-tier slope chart is
+  redesigned into two panels (tier medians with interquartile bars; the median per-country change
+  as bars), which removes the "58% -> 54% but +0.0 pp" reading. (4) The forecast figure squeezed
+  the 2019-21 test window into a sliver: a zoomed second row with its own y scale now separates the
+  methods. (My first zoom row shared one y axis and left three of five panels empty; found by
+  looking, fixed.) (5) The small multiples are a 2 x 3 grid instead of five narrow panels.
+- **Central fixes in `plots.py`.** ASCII stand-ins in titles, labels and legends (`->`, `>=`,
+  `+-`, `rho`, `gCO2`) become proper symbols in every matplotlib figure and the map titles; the four
+  maps are cropped of their dead white margins.
+- **Label fixes.** GDP-vs-energy legend no longer covers its own "1 billion" entry; the missingness
+  heatmap's group names no longer touch the colourbar.
+- **Captions.** The captions of the slope chart, the forecast and the k-selection figure now
+  describe the redesigned figures (notebook cells and `results/figures.csv` are identical).
+- **Report layout.** Every figure now spans both columns in the IEEE PDF. The figures are drawn
+  10-16 inches wide, so in one column their text printed at about 3 pt. The A3 part grows from 23
+  to 28 pages. The notebook was re-run end to end (no error, no stderr except one pre-existing
+  cell); 188 tests pass; 0 untraced numbers; the figure audit passes; the PDF was recompiled
+  (61 pages, 32 figures, 15 tables, no unresolved references).
+- **Not done.** Labels in the decoupling quadrant and the RF predicted-vs-actual figure still sit on
+  some points; no figure was redrawn at its printed size (that would be the real fix for legibility
+  in one column); the Word copy, the slides and the three speaker decks were **not** regenerated and
+  still embed the old figures. **Open question for the team:** the rule-based archetype names
+  ("Gas grids", "Hydro grids", ...) come from the most over-represented source after the CLR
+  transform, not the largest share, so some members read oddly (India under "Gas grids"). The names
+  now appear on more figures; renaming them would change the inference text, the tables, the slides
+  and the viva notes together.

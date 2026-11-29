@@ -11,39 +11,81 @@ KM_COLOR, GMM_COLOR = "#0072B2", "#D55E00"
 
 
 def k_selection(km: pd.DataFrame, gmm: pd.DataFrame, chosen_k: int, method: str) -> Figure:
-    """Four panels: K-means inertia and silhouette, GMM BIC and silhouette, per k."""
+    """Four panels: K-means inertia and silhouette, GMM BIC and silhouette, per k.
+
+    The two silhouette panels share the 0-0.5 scale and the Kaufman-Rousseeuw bands of the
+    iteration 1 figure. With a y axis spanning only 0.13-0.14, a change of 0.01 looked like
+    a swing, although every k lies in the 'no substantial structure' band.
+    """
+    method_label = {"kmeans": "K-means", "gmm": "diagonal GMM"}.get(method, method)
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.5), sharex=True)
     panels = [
         (axes[0, 0], km, "inertia", KM_COLOR, "K-means: inertia (elbow)", "Within-cluster SS"),
-        (axes[0, 1], km, "silhouette", KM_COLOR, "K-means: mean silhouette", "Silhouette"),
+        (axes[0, 1], km, "silhouette", KM_COLOR, "K-means: mean silhouette", "Mean silhouette"),
         (axes[1, 0], gmm, "bic", GMM_COLOR, "Diagonal GMM: BIC (lower is better)", "BIC"),
-        (axes[1, 1], gmm, "silhouette", GMM_COLOR, "Diagonal GMM: mean silhouette", "Silhouette"),
+        (
+            axes[1, 1],
+            gmm,
+            "silhouette",
+            GMM_COLOR,
+            "Diagonal GMM: mean silhouette",
+            "Mean silhouette",
+        ),
     ]
+    flagged = None
     for ax, data, col, colour, title, ylabel in panels:
-        ax.plot(data["k"], data[col], marker="o", color=colour)
+        ax.plot(data["k"], data[col], marker="o", color=colour, zorder=3)
         ax.set_title(title)
         ax.set_ylabel(ylabel)
         ax.set_xticks(list(data["k"]))
         small = data[data["min_cluster_size"] < config.MIN_CLUSTER_SIZE]
-        ax.scatter(
-            small["k"],
-            small[col],
-            s=120,
-            facecolor="none",
-            edgecolor="black",
-            label=f"a cluster has < {config.MIN_CLUSTER_SIZE} countries",
-        )
+        if not small.empty:
+            flagged = ax.scatter(
+                small["k"],
+                small[col],
+                s=150,
+                facecolor="none",
+                edgecolor="black",
+                zorder=4,
+                label=f"a cluster has < {config.MIN_CLUSTER_SIZE} countries",
+            )
         if (method == "kmeans") == (colour == KM_COLOR):
             ax.axvline(chosen_k, color="#555555", linestyle="--", linewidth=1)
+        if col == "silhouette":
+            low, weak = (edge for edge, _ in config.SILHOUETTE_BANDS[:2])
+            ax.axhspan(0, low, color="#F0F0F0", zorder=0)
+            ax.axhspan(low, weak, color="#E3EEF7", zorder=0)
+            ax.set_ylim(0, weak + 0.05)
+            right = data["k"].max()
+            ax.text(
+                right,
+                low - 0.012,
+                "no substantial structure",
+                ha="right",
+                va="top",
+                fontsize=8.5,
+                color="#555555",
+            )
+            ax.text(
+                right,
+                weak - 0.012,
+                "weak structure",
+                ha="right",
+                va="top",
+                fontsize=8.5,
+                color="#555555",
+            )
     for ax in axes.ravel():
         ax.set_xlabel("Number of clusters k")
         ax.tick_params(labelbottom=True)
-    axes[0, 1].legend(loc="lower right")
+    if flagged is not None:
+        # below the panels: inside an axes the legend covered a data point
+        fig.legend([flagged], [flagged.get_label()], loc="lower center", frameon=False, ncol=1)
     fig.suptitle(
-        f"Choosing the archetype model: {method} with k = {chosen_k} (dashed line)",
+        f"Choosing the archetype model: {method_label} with k = {chosen_k} (dashed line)",
         fontweight="bold",
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     return fig
 
 
@@ -78,7 +120,13 @@ def archetype_profiles(centroids: pd.DataFrame, names: list[str], sizes: list[in
     ax.set_xticks(
         range(len(cols)), labels=[config.ARCHETYPE_LABELS[c] for c in cols], rotation=40, ha="right"
     )
-    ax.set_yticks(range(len(names)), labels=[f"A{i + 1} (n = {s})" for i, s in enumerate(sizes)])
+    ax.set_yticks(
+        range(len(names)),
+        labels=[
+            f"A{i + 1} {name} (n = {n})"
+            for i, (name, n) in enumerate(zip(names, sizes, strict=True))
+        ],
+    )
     for i in range(centroids.shape[0]):
         for j in range(centroids.shape[1]):
             ax.text(j, i, f"{centroids.iat[i, j]:.1f}", ha="center", va="center", fontsize=8)
@@ -95,20 +143,40 @@ def archetype_profiles(centroids: pd.DataFrame, names: list[str], sizes: list[in
 def archetype_small_multiples(
     series: pd.DataFrame, names: dict[int, str], colours: list[str]
 ) -> Figure:
-    """Median and IQR of the low-carbon share per archetype per year, shared y axis."""
+    """Median and IQR of the low-carbon share per archetype per year, shared y axis.
+
+    A 2 x 3 grid (the sixth cell holds the reading guide) instead of five narrow panels in a
+    row: the figure is about twice as tall, so it stays legible when it is printed one page
+    wide, and each panel title carries the archetype's rule-based name.
+    """
     ids = sorted(series["archetype"].unique())
-    fig, axes = plt.subplots(1, len(ids), figsize=(3.1 * len(ids), 4.2), sharey=True)
-    for ax, a, colour in zip(np.atleast_1d(axes), ids, colours, strict=False):
+    ncols = 3
+    nrows = -(-len(ids) // ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(11, 3.7 * nrows), sharey=True, squeeze=False)
+    flat = axes.ravel()
+    for ax, a, colour in zip(flat, ids, colours, strict=False):
         d = series[series["archetype"] == a]
-        ax.fill_between(d["year"], d["q25"], d["q75"], color=colour, alpha=0.25)
-        ax.plot(d["year"], d["median"], color=colour, linewidth=2)
-        ax.set_title(f"A{a} (n = {int(d['n'].iloc[0])})", fontsize=10)
+        ax.fill_between(d["year"], d["q25"], d["q75"], color=colour, alpha=0.25, linewidth=0)
+        ax.plot(d["year"], d["median"], color=colour, linewidth=2.4)
+        ax.set_title(f"A{a} {names.get(a, '')}\n(n = {int(d['n'].iloc[0])})", fontsize=10)
         ax.set_xlabel("Year")
         ax.set_xticks([2000, 2010, 2020])
         ax.set_ylabel("Low-carbon share (%)")
-    fig.suptitle(
-        "Low-carbon share by archetype: median line, interquartile band", fontweight="bold"
-    )
+        ax.set_ylim(0, 100)
+    for ax in flat[len(ids) :]:
+        ax.axis("off")
+        ax.text(
+            0.0,
+            0.62,
+            "Line: median of the archetype's countries.\n"
+            "Band: middle 50% (interquartile range).\n"
+            "All panels share one y axis, so levels\ncan be compared directly.",
+            transform=ax.transAxes,
+            fontsize=10,
+            va="center",
+            color="#444444",
+        )
+    fig.suptitle("Low-carbon share of electricity by archetype, 2000-2021", fontweight="bold")
     fig.tight_layout()
     return fig
 
@@ -220,49 +288,82 @@ def rf_importance_v2(importance: pd.DataFrame, history_cols: list[str]) -> Figur
 def forecast_vs_actual(
     series_by_group: dict, forecasts: pd.DataFrame, best: dict, colours: list[str]
 ) -> Figure:
-    """Small multiples per group: 2000-18 training line, 2019-21 forecasts, actual values."""
+    """Per group: (top) the 2000-18 training line with the 2019-21 forecasts and actual
+    values; (bottom) the same, zoomed on 2015-21 with its own y scale.
+
+    Why the zoom row: on the full 0-100% scale the three test years are a sliver and the four
+    methods lie on top of each other, so the figure could not answer its own question (did any
+    method beat the naive last value?).
+    """
     from src import forecast as fc
 
     groups = list(series_by_group)
-    fig, axes = plt.subplots(1, len(groups), figsize=(3.3 * len(groups), 4.6), sharey=True)
+    n = len(groups)
+    # no shared y axis: each zoom panel has its own scale (a shared row forced every panel onto
+    # the last one's range, which left three of the five empty)
+    fig, axes = plt.subplots(2, n, figsize=(3.1 * n, 7.4), squeeze=False)
     styles = {"naive": ":", "holt": "--", "holt_damped": "-.", "arima_110": "-"}
-    for ax, group, colour in zip(np.atleast_1d(axes), groups, colours, strict=False):
+    zoom_from = config.PRE2019_MAX_YEAR - 3
+    for col, (group, colour) in enumerate(zip(groups, colours, strict=False)):
         series = series_by_group[group]
         train = series[series.index <= config.PRE2019_MAX_YEAR]
-        ax.plot(train.index, train.to_numpy(), color=colour, linewidth=2, label="Train 2000-18")
         test = series[series.index > config.PRE2019_MAX_YEAR]
-        ax.scatter(
-            test.index, test.to_numpy(), color="black", zorder=5, s=22, label="Actual 2019-21"
-        )
-        for method in fc.METHODS:
-            d = forecasts[(forecasts["group"] == group) & (forecasts["method"] == method)]
+        zoom_values = list(train[train.index >= zoom_from].to_numpy()) + list(test.to_numpy())
+        for row in (0, 1):
+            ax = axes[row, col]
+            shown = train if row == 0 else train[train.index >= zoom_from]
             ax.plot(
-                d["year"],
-                d["forecast"],
-                color="#555555",
-                linestyle=styles[method],
-                linewidth=1.3,
-                label=fc.METHOD_LABELS[method],
+                shown.index, shown.to_numpy(), color=colour, linewidth=2.2, label="Training 2000-18"
             )
-            if method == "arima_110":
-                ax.fill_between(
+            ax.scatter(
+                test.index,
+                test.to_numpy(),
+                color="black",
+                zorder=5,
+                s=34 if row else 18,
+                label="Actual 2019-21",
+            )
+            for method in fc.METHODS:
+                d = forecasts[(forecasts["group"] == group) & (forecasts["method"] == method)]
+                ax.plot(
                     d["year"],
-                    d["forecast"] - d["pi_half_width"],
-                    d["forecast"] + d["pi_half_width"],
-                    color="#999999",
-                    alpha=0.2,
+                    d["forecast"],
+                    color="#444444",
+                    linestyle=styles[method],
+                    linewidth=1.5,
+                    label=fc.METHOD_LABELS[method],
                 )
-        ax.axvline(2020, color="#D55E00", linewidth=0.8, linestyle=":")
-        ax.axvspan(config.PRE2019_MAX_YEAR + 0.5, 2021.5, color="#F2F2F2", zorder=0)
-        ax.set_title(f"{group}\nbest: {fc.METHOD_LABELS[best[group]]}", fontsize=9.5)
-        ax.set_xlabel("Year")
-        ax.set_ylabel("Median low-carbon share (%)")
-        ax.set_xticks([2000, 2010, 2020])
-    np.atleast_1d(axes)[0].legend(loc="upper left", fontsize=7.5)
+                if row == 1:
+                    zoom_values += list(d["forecast"])
+                if method == "arima_110":
+                    ax.fill_between(
+                        d["year"],
+                        d["forecast"] - d["pi_half_width"],
+                        d["forecast"] + d["pi_half_width"],
+                        color="#999999",
+                        alpha=0.2,
+                        label="ARIMA 95% interval",
+                    )
+            ax.axvline(2020, color="#D55E00", linewidth=0.9, linestyle=":")
+            ax.axvspan(config.PRE2019_MAX_YEAR + 0.5, 2021.5, color="#F2F2F2", zorder=0)
+            ax.set_xlabel("Year")
+            ax.set_ylabel("Median low-carbon share (%)")
+        top, bottom = axes[0, col], axes[1, col]
+        top.set_title(f"{group}\nbest: {fc.METHOD_LABELS[best[group]]}", fontsize=10)
+        top.set_xticks([2000, 2010, 2020])
+        top.set_ylim(0, 100)
+        pad = max(0.6, 0.18 * (max(zoom_values) - min(zoom_values)))
+        bottom.set_ylim(min(zoom_values) - pad, max(zoom_values) + pad)
+        bottom.set_xlim(zoom_from - 0.3, 2021.8)
+        bottom.set_xticks([zoom_from, 2018, 2020])
+        bottom.set_title(f"zoom {zoom_from}-2021 (own y scale)", fontsize=9, color="#444444")
+    # one legend under the panels: inside a panel it sat on the training line
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=len(labels), fontsize=9, frameon=False)
     fig.suptitle(
-        "Forecast vs reality: trained on 2000-2018, tested on 2019-2021 (grey band = ARIMA 95% "
-        "interval, orange line = 2020)",
+        "Forecast vs reality: trained on 2000-2018, tested on 2019-2021 "
+        "(grey band = ARIMA 95% interval, orange line = 2020)",
         fontweight="bold",
     )
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
     return fig

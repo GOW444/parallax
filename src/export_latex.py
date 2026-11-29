@@ -21,8 +21,6 @@ import shutil
 import zipfile
 from pathlib import Path
 
-from PIL import Image
-
 from src import config
 from src.export_docx import typography
 from src.report import FIGURE_ORDER, REPORT_DIR, REPORT_MD
@@ -35,10 +33,10 @@ KEYWORDS = (
     "visual analytics, feedback loop, energy transition, compositional data, "
     "clustering, forecasting"
 )
-# A figure spans both columns when it is wide or has a lot of pixels (multi-panel, maps);
-# simple scatters and histograms stay one column wide and are still legible (checked by eye).
-WIDE_MIN_ASPECT = 1.7
-WIDE_MIN_PIXELS = 2300
+# Every figure spans both columns. The figures are drawn 10-16 inches wide, so at one column
+# (3.5 in) their text came out at about 3 pt, unreadable in print; at full width it is about 6 pt.
+# Add a file name here to put a simple figure back into one column.
+SINGLE_COLUMN_FIGURES: frozenset[str] = frozenset()
 FIGURE_WIDTH: dict[str, str] = {}  # per-figure width overrides; wide figures use the full width
 NARROW_COLUMN_CHARS = 12  # a table column whose longest cell is this short is not stretched
 ALLOWED_NON_ASCII = set("öçéèüäñ")  # letters that inputenc/T1 handle (author names in references)
@@ -273,8 +271,7 @@ def table_block(rows: list[list[str]], caption: str, number: int) -> list[str]:
 
 
 def is_wide(filename: str) -> bool:
-    with Image.open(config.ROOT / "images" / filename) as image:
-        return image.width / image.height >= WIDE_MIN_ASPECT or image.width >= WIDE_MIN_PIXELS
+    return filename not in SINGLE_COLUMN_FIGURES
 
 
 def figure_block(number: int, filename: str, caption: str) -> list[str]:
@@ -466,6 +463,25 @@ def build_tex(markdown: str) -> str:
     # \includepdf does not flush the queue of floats that have not found a page yet. Without this
     # \clearpage, the last figures and tables are printed after the A1 pages (found by compiling).
     out.append(r"\clearpage")
+    # Divider page. The A1 pages are A1's own typesetting, so without a page of ours the PDF jumps
+    # from this report straight onto A1's cover and nothing marks it as an appendix. One column,
+    # because the class is two-column and a centred block would otherwise sit in half a page.
+    out += [
+        r"\onecolumn",
+        r"\thispagestyle{empty}",
+        r"\null\vfill",
+        r"\begin{center}",
+        # \par\vspace, not \\[..]: check_tex rejects a '[' after \\ (it reads as an option)
+        r"{\fontsize{34}{40}\selectfont\bfseries Appendix B}\par\vspace{1.4em}",
+        r"{\Huge A1 report}\par\vspace{1.0em}",
+        r"{\Large\itshape The World Energy Transition, 1990--2022}\par\vspace{0.6em}",
+        r"{\large Team Spectrum}\par\vspace{2.2em}",
+        r"\fbox{\parbox{0.72\textwidth}{\centering\large The A1 report follows in full, as the "
+        r"brief asks. It is included for completeness and is not assessed as part of A3.}}",
+        r"\end{center}",
+        r"\vfill\null",
+        r"\clearpage",
+    ]
     # the A1 report is next to the .tex (the Overleaf zip) or, in a clone, at the repository root
     out.append(
         r"\IfFileExists{" + A1_PDF.name + r"}{\def\AonePDF{" + A1_PDF.name + "}}"

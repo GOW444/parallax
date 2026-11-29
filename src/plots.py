@@ -5,6 +5,7 @@ a 200-dpi PNG in images/ and a row in results/figures.csv. Doing this in one fun
 makes those rules impossible to forget.
 """
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -12,7 +13,7 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import pandas as pd
 from matplotlib.figure import Figure
-from PIL import Image
+from PIL import Image, ImageChops
 
 if TYPE_CHECKING:
     import plotly.graph_objects as go
@@ -46,6 +47,39 @@ def apply_style() -> None:
             "axes.prop_cycle": mpl.cycler(color=config.OKABE_ITO),
         }
     )
+
+
+_PRETTY = (
+    (re.compile(r"\s*->\s*"), " → "),
+    (re.compile(r"\+/?-"), "±"),
+    (re.compile(r">="), "≥"),
+    (re.compile(r"<="), "≤"),
+    (re.compile(r"\brho\b"), "ρ"),
+    (re.compile(r"(?<=\d) x (?=\d)"), " × "),
+    (re.compile(r"gCO2"), "gCO₂"),
+    (re.compile(r"MtCO2"), "MtCO₂"),
+)
+
+
+def pretty(text: str) -> str:
+    """Proper symbols for the ASCII stand-ins that the figure code writes (->, >=, +-, rho).
+
+    Why here: the stand-ins are typed in many places; replacing them once, just before a
+    figure is saved, keeps every chart consistent without touching each call.
+    """
+    for pattern, replacement in _PRETTY:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def prettify_figure(fig: Figure) -> None:
+    """Apply `pretty` to every text of a matplotlib figure (titles, labels, legends, notes)."""
+    for item in fig.findobj(mpl.text.Text):
+        text = item.get_text()
+        if text:
+            fixed = pretty(text)
+            if fixed != text:
+                item.set_text(fixed)
 
 
 def add_source_note(fig: Figure, text: str = config.SOURCE_NOTE) -> None:
@@ -204,6 +238,7 @@ def save_figure(
         raise ValueError(f"{filename}: " + "; ".join(problems))
 
     add_source_note(fig)
+    prettify_figure(fig)
     images_dir.mkdir(parents=True, exist_ok=True)
     path = images_dir / filename
     fig.savefig(path, dpi=config.FIG_DPI, bbox_inches="tight", facecolor="white")
@@ -275,7 +310,10 @@ def choropleth(
         )
         # title runs along the bar ("right"), so it never collides with the top tick label
         fig.update_layout(
-            coloraxis_colorbar={"title": {"text": colorbar_title, "side": "right"}, "len": 0.85}
+            coloraxis_colorbar={
+                "title": {"text": pretty(colorbar_title), "side": "right"},
+                "len": 0.85,
+            }
         )
     fig.update_geos(
         projection_type="natural earth",
@@ -292,7 +330,7 @@ def choropleth(
     fig.update_layout(
         # black text, like the matplotlib figures (plotly's default is a blue-grey #2a3f5f)
         title={
-            "text": f"<b>{title}</b>",
+            "text": f"<b>{pretty(title)}</b>",
             "x": 0.5,
             "xanchor": "center",
             "font": {"size": 18, "color": "black"},
@@ -322,6 +360,23 @@ def choropleth(
         font={"size": 11, "color": "#555555"},
     )
     return fig
+
+
+def trim_margins(image: Image.Image, margin: int = 40) -> Image.Image:
+    """Crop the white border of an image, keeping `margin` pixels around the content."""
+    background = Image.new("RGB", image.size, (255, 255, 255))
+    box = ImageChops.difference(image, background).getbbox()
+    if box is None:
+        return image
+    left, top, right, bottom = box
+    return image.crop(
+        (
+            max(left - margin, 0),
+            max(top - margin, 0),
+            min(right + margin, image.width),
+            min(bottom + margin, image.height),
+        )
+    )
 
 
 def save_plotly_figure(
@@ -354,9 +409,11 @@ def save_plotly_figure(
     images_dir.mkdir(parents=True, exist_ok=True)
     path = images_dir / filename
     fig.write_image(path, width=width, height=height, scale=2)
-    # plotly writes no dpi metadata; stamp it so Word/PDF size the image like the others
+    # plotly writes no dpi metadata; stamp it so Word/PDF size the image like the others.
+    # The map leaves a lot of white above and below, so crop it (keeping a margin).
     with Image.open(path) as image:
         image.load()
+    image = trim_margins(image.convert("RGB"), margin=int(0.03 * width))
     image.save(path, dpi=(config.FIG_DPI, config.FIG_DPI))
     register_figure(filename, phase, what_it_shows, why_this_chart, inference_id, registry)
     return path

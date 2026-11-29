@@ -82,7 +82,8 @@ def missingness_heatmap(pct_missing: pd.DataFrame) -> Figure:
             x, -0.7, text, color="#D55E00", ha=align, va="bottom", fontsize=8.5, fontweight="bold"
         )
 
-    colorbar = fig.colorbar(image, ax=ax, pad=0.16, fraction=0.03)
+    # pad leaves room for the group names ("Fossil production" is the longest) next to the grid
+    colorbar = fig.colorbar(image, ax=ax, pad=0.24, fraction=0.03)
     colorbar.set_label("% of countries missing")
     ax.set_xlabel("Year")
     ax.set_ylabel("Column (raw OWID name)")
@@ -230,7 +231,16 @@ def gdp_vs_energy_linear(snapshot: pd.DataFrame, n_label: int = 10, n_populous: 
             edgecolor="white",
             label=_population_label(pop),
         )
-    ax.legend(title="Population", loc="lower right", labelspacing=1.6, borderpad=1.1)
+    # outside the plot, with room for the 1-billion bubble: inside, it covered its own label
+    ax.legend(
+        title="Population",
+        loc="lower left",
+        bbox_to_anchor=(1.01, 0.0),
+        labelspacing=3.0,
+        borderpad=1.4,
+        handletextpad=3.2,
+        borderaxespad=0.0,
+    )
 
     ax.xaxis.set_major_formatter(THOUSANDS)
     ax.yaxis.set_major_formatter(THOUSANDS)
@@ -1248,65 +1258,69 @@ def decoupling_by_tier(traj: pd.DataFrame, kw: dict, pairwise: pd.DataFrame) -> 
 
 # ---------------------------------------------------------------------------- step 109
 def slope_lowcarbon_by_income(tier_table: pd.DataFrame) -> Figure:
-    """Slope chart of the median low-carbon share per income tier, start vs end window,
-    with the interquartile range at each end and the median of the per-country changes."""
+    """Two panels: (a) tier median low-carbon share at both ends with the middle 50% of
+    countries as a bar; (b) the median of each country's own change per tier.
+
+    Why two panels: the median of the per-country changes is not the difference of the two
+    tier medians (Low: 58% -> 54% but a median change of +0.0 pp), so panel (b) shows it
+    directly instead of burying it in a label.
+    """
     base_label = f"{config.BASE_YEARS[0]}-{config.BASE_YEARS[1] % 100:02d}"
     end_label = f"{config.END_YEARS_DESCRIPTIVE[0]}-{config.END_YEARS_DESCRIPTIVE[1] % 100:02d}"
-    fig, ax = plt.subplots(figsize=(10.5, 7))
-    offsets = np.linspace(-0.06, 0.06, len(tier_table))
+    fig, (ax, bar_ax) = plt.subplots(
+        1, 2, figsize=(11.5, 5.8), gridspec_kw={"width_ratios": [2.1, 1], "wspace": 0.28}
+    )
+    offsets = np.linspace(-0.07, 0.07, len(tier_table))
     for off, row in zip(offsets, tier_table.itertuples(), strict=True):
         colour = config.TIER_COLORS[row.tier]
         ax.plot(
             [0 + off, 1 + off],
             [row.median_start, row.median_end],
             color=colour,
-            linewidth=2.4,
+            linewidth=2.6,
             marker="o",
-            markersize=7,
+            markersize=8,
+            zorder=3,
+            label=f"{row.tier} (n = {row.n})",
         )
         for xpos, q1, q3 in (
             (0 + off, row.q1_start, row.q3_start),
             (1 + off, row.q1_end, row.q3_end),
         ):
-            ax.plot([xpos, xpos], [q1, q3], color=colour, linewidth=1, alpha=0.5)
-    order = tier_table.sort_values("median_end")  # spread_positions expects sorted input
-    targets = plots.spread_positions(order["median_end"].tolist(), 4.0, 0, 100)
-    for row, ty in zip(order.itertuples(), targets, strict=True):
-        ax.annotate(
-            f"{row.tier} (n = {row.n}): {row.median_start:.0f}% -> {row.median_end:.0f}%; "
-            f"median change {row.median_change:+.1f} pp",
-            xy=(1.07, row.median_end),
-            xytext=(1.12, ty),
-            va="center",
-            fontsize=9.5,
-            color=config.TIER_COLORS[row.tier],
-            arrowprops={
-                "arrowstyle": "-",
-                "color": "#999999",
-                "linewidth": 0.6,
-                "relpos": (0, 0.5),  # leader meets the start of the text
-            },
-        )
-    ax.text(
-        0.52,
-        0.04,
-        "median change = median of each country's own change,\nso it need not equal the "
-        "difference of the two tier medians",
-        transform=ax.transAxes,
-        fontsize=8.5,
-        color="#444444",
-    )
-    ax.set_xlim(-0.3, 2.6)
+            ax.vlines(xpos, q1, q3, color=colour, linewidth=7, alpha=0.28, zorder=2)
+    ax.set_xlim(-0.25, 1.25)
     ax.set_ylim(0, 100)
-    ax.set_xticks([0, 1])
-    ax.set_xticklabels([base_label, end_label])
+    ax.set_xticks([0, 1], labels=[base_label, end_label])
     ax.set_xlabel("3-year window (mean of the three years)")
-    ax.set_ylabel("Low-carbon share of electricity, tier median (%)")
-    ax.set_title(
-        "Low-carbon share by income tier: tier medians at both ends (bars = middle 50% of "
-        "countries)",
+    ax.set_ylabel("Low-carbon share of electricity (%)")
+    ax.set_title("(a) Tier median at both ends; thick bars = middle 50% of countries")
+    ax.legend(title="Income tier", loc="upper center", ncol=2, frameon=False)
+
+    changes = tier_table["median_change"].to_numpy()
+    colours = [config.TIER_COLORS[t] for t in tier_table["tier"]]
+    positions = np.arange(len(tier_table))
+    bar_ax.barh(positions, changes, color=colours, height=0.6)
+    bar_ax.axvline(0, color="#444444", linewidth=0.9)
+    span = max(abs(changes).max(), 1.0)
+    for pos, value in zip(positions, changes, strict=True):
+        bar_ax.text(
+            value + (0.04 * span if value >= 0 else -0.04 * span),
+            pos,
+            f"{value:+.1f}",
+            va="center",
+            ha="left" if value >= 0 else "right",
+            fontsize=10,
+            fontweight="bold",
+        )
+    bar_ax.set_xlim(-0.35 * span - 0.5, 1.3 * span)
+    bar_ax.set_yticks(positions, labels=list(tier_table["tier"]))
+    bar_ax.invert_yaxis()
+    bar_ax.set_xlabel("Median of each country's own change (percentage points)")
+    bar_ax.set_ylabel("Income tier")
+    bar_ax.set_title("(b) Median per-country change")
+    fig.suptitle(
+        f"Low-carbon share of electricity by income tier, {base_label} vs {end_label}",
         fontweight="bold",
     )
-    ax.spines["right"].set_visible(False)
     fig.tight_layout()
     return fig

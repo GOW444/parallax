@@ -354,7 +354,7 @@ Decoupling = growth of GDP per person minus growth of energy per person (CAGR, 2
 
 ![Figure 21](../images/iter2_slope_lowcarbon_by_income.png)
 
-**Figure 21.** Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the interquartile range at each end and the median per-country change. *Why this chart:* A slope chart compares four groups at two time points with one line each: the direction and steepness of each line is the tier's change, and crossings are immediately visible.
+**Figure 21.** (a) Median low-carbon share of electricity per income tier in 2000-02 and 2019-21, with the middle 50% of countries as a bar at each end; (b) the median of each country's own change, per tier. *Why this chart:* A slope chart compares four groups at two time points with one line each, and the separate bar panel shows the per-country median change directly, because it need not equal the difference of the two tier medians.
 
 > **I2-1.** **Energy use is decoupling from GDP, but mainly outside the poorest tier.**
 >
@@ -400,7 +400,7 @@ Countries are clustered on 17 standardised features: 9 trajectory features (grow
 
 ![Figure 23](../images/iter2_k_selection.png)
 
-**Figure 23.** K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; circled points have a cluster under 5 countries. *Why this chart:* Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve.
+**Figure 23.** K-means inertia and silhouette and diagonal-GMM BIC and silhouette for k = 3..7 on the archetype matrix; the silhouette panels use the same 0-0.5 scale and quality bands as the iteration 1 figure, and a circle would mark any k with a cluster under 5 countries (none). *Why this chart:* Small multiples put the four model-selection criteria on one k axis, so the choice follows the documented rule rather than one favourite curve; a shared silhouette scale keeps small differences from looking like swings.
 
 ![Figure 24](../images/iter2_vs_iter1_silhouette.png)
 
@@ -496,7 +496,7 @@ The same clustering is re-fitted on the pre-2019 table, and each group's median 
 
 ![Figure 32](../images/iter2_forecast_vs_actual.png)
 
-**Figure 32.** Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95% interval and the actual values. *Why this chart:* Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value.
+**Figure 32.** Median low-carbon share per pre-2019 group: training years 2000-2018, the four methods' 2019-2021 forecasts, the ARIMA 95% interval and the actual values; top row on the full scale, bottom row zoomed on 2015-2021 with its own y scale. *Why this chart:* Small multiples with the training history, forecasts and actual points on one time axis show at a glance whether any method beat the naive last value, and the zoom row separates methods that overlap on the full scale.
 
 > **I2-6.** **Trained on 2000-2018 and tested on 2019-2021, the 5 pre-2019 groups (same method and k as the archetypes; ARI with them 0.79) give mean MAE: Naive (last value) 2.47 pp, Holt linear trend 2.63 pp, Holt damped trend 2.02 pp, ARIMA(1,1,0) 2.09 pp.**
 >
